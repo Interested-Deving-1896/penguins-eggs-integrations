@@ -1,0 +1,45 @@
+import { strict as assert } from 'node:assert'
+import { describe, it } from 'mocha'
+import { createMigrationPlan, discoverAdapters, validateAdapterDescriptor, type AdapterDescriptor, type MigrationRequest } from '../../src/gme/index.js'
+const adapter: AdapterDescriptor = {
+  schemaVersion: '1', id: 'wardrobe.config', version: '1.2.0', domain: 'config-management',
+  sourceGenerations: ['legacy'], targetGenerations: ['modern'], directions: ['legacy-to-modern'],
+  capabilities: [
+    { id: 'wardrobe.read', semanticLevel: 'equivalent' },
+    { id: 'wardrobe.merge', semanticLevel: 'partial', requires: ['git'] },
+    { id: 'wardrobe.mount', semanticLevel: 'unavailable' },
+  ],
+  dryRun: true, idempotent: true, sideEffects: 'read-only',
+}
+const request: MigrationRequest = {
+  source: { id: 'legacy', version: '10', revision: 'abc123' },
+  target: { id: 'modern', version: '11', revision: 'def456' },
+  direction: 'legacy-to-modern', requestedCapabilities: ['wardrobe.read'],
+}
+describe('GME read-only planner', () => {
+  it('validates and discovers compatible descriptors', () => {
+    assert.deepEqual(validateAdapterDescriptor(adapter), [])
+    assert.deepEqual(discoverAdapters([adapter], request).map(item => item.id), ['wardrobe.config'])
+  })
+  it('excludes incompatible directions', () => assert.equal(discoverAdapters([adapter], { ...request, direction: 'modern-to-legacy' }).length, 0))
+  it('creates a deterministic non-executable plan', () => {
+    const a = createMigrationPlan([adapter], request)
+    const b = createMigrationPlan([adapter], request)
+    assert.equal(a.planId, b.planId); assert.equal(a.status, 'ready-for-review')
+    assert.equal(a.executionAllowed, false); assert.equal(a.capabilities[0].disposition, 'portable')
+  })
+  it('marks missing dependencies and partial semantics for review', () => {
+    const p = createMigrationPlan([adapter], { ...request, requestedCapabilities: ['wardrobe.merge'] })
+    assert.equal(p.status, 'review-required'); assert.equal(p.capabilities[0].disposition, 'conditional')
+    assert.deepEqual(p.capabilities[0].missingDependencies, ['git'])
+  })
+  it('blocks explicitly unavailable capabilities', () => {
+    const p = createMigrationPlan([adapter], { ...request, requestedCapabilities: ['wardrobe.mount'] })
+    assert.equal(p.status, 'blocked'); assert.equal(p.capabilities[0].disposition, 'unsupported')
+  })
+  it('marks absent adapters as manual work', () => {
+    const p = createMigrationPlan([], { ...request, requestedCapabilities: ['kernel.customization'] })
+    assert.equal(p.capabilities[0].disposition, 'manual'); assert.equal(p.status, 'review-required')
+  })
+  it('rejects identical source and target revisions', () => assert.throws(() => discoverAdapters([adapter], { ...request, target: { ...request.source } }), /must not be the same/))
+})
