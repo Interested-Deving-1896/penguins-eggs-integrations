@@ -1,23 +1,20 @@
-[update-readmes]   Mode: rewrite — migrating to template structure...
 # penguins-eggs-integrations
 
 [![Built with Ona](https://ona.com/build-with-ona.svg)](https://app.ona.com/#https://github.com/Interested-Deving-1896/penguins-eggs-integrations) [![KDE Eco](https://img.shields.io/badge/KDE%20Eco-certified-brightgreen?logo=kde&logoColor=white&style=flat-square)](https://eco.kde.org/) [![Blue Angel](https://img.shields.io/badge/Blue%20Angel-DE--UZ%20215-0055a4?style=flat-square)](https://www.blauer-engel.de/en/certification/criteria)
 
-
-
-<!-- AI:start:what-it-does -->
-_Description pending._
-<!-- AI:end:what-it-does -->
+Shared integration adapters and generation-aware migration planning for the Penguins-eggs ecosystem.
 
 ## Architecture
 
-<!-- AI:start:architecture -->
-_Architecture documentation pending._
-<!-- AI:end:architecture -->
+The repository provides optional integration adapters across distribution, decentralized distribution, configuration management, build infrastructure, development workflow, and packaging. It also exports a read-only Generation Migration Engine (GME) planning library.
+
+The first-party generation repositories remain independent consumers:
+- [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs)
+- [oa-tools](https://github.com/Interested-Deving-1896/oa-tools)
+
+The GME module validates versioned adapter descriptors, discovers compatible capabilities, and creates deterministic migration/back-port plans. It does not execute adapters or modify repositories. Product hosts retain migration authorization, conflict policy, workspace writes, rollback, and final validation. See [GME documentation](docs/GME.md).
 
 ## Install
-
-<!-- Add installation instructions here. This section is yours — the AI will not modify it. -->
 
 ```bash
 git clone https://github.com/Interested-Deving-1896/penguins-eggs-integrations.git
@@ -26,71 +23,18 @@ cd penguins-eggs-integrations
 
 ## Usage
 
-<!-- Add usage examples here. This section is yours — the AI will not modify it. -->
-
-## Configuration
-
-<!-- Document configuration options here. This section is yours — the AI will not modify it. -->
+```ts
+import { createMigrationPlan } from 'penguins-eggs-integrations/gme'
+```
 
 ## CI
 
-<!-- AI:start:ci -->
-_CI documentation pending._
-<!-- AI:end:ci -->
+Run `npm test`, `npm run test:gme`, and `npm run build`.
 
 ## Mirror chain
 
-<!-- AI:start:mirror-chain -->
-This repo is maintained in [`Interested-Deving-1896/penguins-eggs-integrations`](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) and mirrored through:
-
-```
-Interested-Deving-1896/penguins-eggs-integrations  ──►  OpenOS-Project-OSP/penguins-eggs-integrations  ──►  OpenOS-Project-Ecosystem-OOC/penguins-eggs-integrations
-```
-
-Changes flow downstream automatically via the hourly mirror chain in
-[`fork-sync-all`](https://github.com/Interested-Deving-1896/fork-sync-all).
-Direct commits to OSP or OOC are detected and opened as PRs back to `Interested-Deving-1896`.
-<!-- AI:end:mirror-chain -->
-
-## Contributors
-
-<!-- AI:start:contributors -->
-| Contributor | Commits |
-|---|---|
-| [@Interested-Deving-1896](https://github.com/Interested-Deving-1896) | 133 |
-<!-- AI:end:contributors -->
-
-## Origins
-
-<!-- AI:start:origins -->
-_Original project — no upstream influences recorded._
-<!-- AI:end:origins -->
-
-## Resources
-
-<!-- AI:start:resources -->
-_No additional resource files found._
-<!-- AI:end:resources -->
-
-## Accessibility
-
-<!-- AI:start:accessibility -->
-This repo uses automated accessibility auditing via `check-accessibility.yml`.
-
-Checks include: CODEOWNERS ownership coverage, README screen-reader compatibility,
-WCAG 2.1 AA HTML compliance, audio overview (espeak-ng), and Braille output (liblouis).
-
-
-
-
-Run the [Check Accessibility](https://github.com/Interested-Deving-1896/penguins-eggs-integrations/actions/workflows/check-accessibility.yml)
-workflow to generate the first report and accessibility artifacts.
-See the [W3C Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/)
-for the underlying accessibility reference.
-<!-- AI:end:accessibility -->
+This repo is maintained in [Interested-Deving-1896/penguins-eggs-integrations](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) and mirrored downstream through OpenOS-Project-OSP and OpenOS-Project-Ecosystem-OOC. Changes flow from the canonical Interested-Deving-1896 repository; upstream sources are not modified.
 
 ## License
 
-<!-- AI:start:license -->
-[MIT](https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/master/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
-<!-- AI:end:license -->
+[MIT](LICENSE) © 2026 Interested-Deving-1896
