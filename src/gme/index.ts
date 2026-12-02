@@ -27,7 +27,7 @@ export interface MigrationPlan {
   direction: MigrationDirection; status: 'ready-for-review' | 'review-required' | 'blocked'
   executionAllowed: false; capabilities: PlannedCapability[]; warnings: string[]
 }
-const compare = (a: string, b: string): number => a.localeCompare(b)
+const compare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0
 function validateGeneration(ref: GenerationRef, label: string): void {
   for (const key of ['id', 'version', 'revision'] as const) {
     if (!ref[key] || !ref[key].trim()) throw new Error(label + '.' + key + ' must be a non-empty string')
@@ -43,7 +43,16 @@ export function validateAdapterDescriptor(d: AdapterDescriptor): string[] {
   if (!d.targetGenerations?.length) errors.push('targetGenerations must not be empty')
   if (!d.directions?.length) errors.push('directions must not be empty')
   if (!Array.isArray(d.capabilities)) errors.push('capabilities must be an array')
-  if (Array.isArray(d.capabilities) && new Set(d.capabilities.map(c => c.id)).size !== d.capabilities.length) errors.push('capability IDs must be unique within an adapter')
+  if (Array.isArray(d.capabilities)) {
+    if (new Set(d.capabilities.map(c => c.id)).size !== d.capabilities.length) errors.push('capability IDs must be unique within an adapter')
+    for (const capability of d.capabilities) {
+      if (!capability || typeof capability.id !== 'string' || !capability.id.trim()) errors.push('every capability requires a non-empty id')
+      if (!['native', 'equivalent', 'partial', 'unavailable'].includes(capability.semanticLevel)) errors.push('capability semanticLevel is invalid')
+      if (capability.requires !== undefined && (!Array.isArray(capability.requires) || capability.requires.some(dep => typeof dep !== 'string' || !dep.trim()))) errors.push('capability requires must contain non-empty dependency strings')
+    }
+  }
+  if (typeof d.dryRun !== 'boolean') errors.push('dryRun must be boolean')
+  if (typeof d.idempotent !== 'boolean') errors.push('idempotent must be boolean')
   if (!['read-only', 'workspace-write', 'external-write', 'system-mutation'].includes(d.sideEffects)) errors.push('sideEffects is invalid')
   return errors
 }
@@ -52,10 +61,8 @@ export function discoverAdapters(descriptors: AdapterDescriptor[], request: Migr
   validateGeneration(request.source, 'source')
   validateGeneration(request.target, 'target')
   if (request.source.id === request.target.id && request.source.revision === request.target.revision) throw new Error('source and target must not be the same generation revision')
-  const seen = new Set<string>()
   return descriptors.filter(d => {
-    if (validateAdapterDescriptor(d).length || seen.has(d.id)) return false
-    seen.add(d.id)
+    if (validateAdapterDescriptor(d).length) return false
     return d.directions.includes(request.direction) && d.sourceGenerations.includes(request.source.id) && d.targetGenerations.includes(request.target.id)
   }).sort((a, b) => compare(a.id, b.id) || compare(a.version, b.version))
 }
@@ -91,7 +98,7 @@ export function createMigrationPlan(descriptors: AdapterDescriptor[], request: M
   const planId = [
     request.source.id, request.source.version, request.source.revision,
     request.target.id, request.target.version, request.target.revision, request.direction,
-    ...capabilities.map(c => c.id + ':' + c.disposition + ':' + (c.adapterId ?? '-') + '@' + (c.adapterVersion ?? '-')),
+    ...capabilities.map(c => [c.id, c.disposition, c.adapterId ?? '-', c.adapterVersion ?? '-', c.semanticLevel ?? '-', c.missingDependencies.join(',')].join(':')),
   ].join('|')
   const blocked = capabilities.some(c => c.disposition === 'unsupported')
   const review = capabilities.some(c => c.disposition !== 'portable')
