@@ -73,6 +73,11 @@ export function createMigrationPlan(descriptors: AdapterDescriptor[], request: M
   const capabilities: PlannedCapability[] = request.requestedCapabilities.slice().sort(compare).map(id => {
     const matches = candidates.flatMap(adapter => adapter.capabilities.filter(c => c.id === id).map(capability => ({ adapter, capability }))).sort((a, b) => compare(a.adapter.id, b.adapter.id))
     if (!matches.length) return { id, disposition: 'manual', explanation: 'No compatible declared adapter provides this capability.', missingDependencies: [] }
+    if (matches.length > 1) return {
+      id, disposition: 'manual',
+      explanation: 'Multiple compatible adapter descriptors provide this capability; pin one adapter version explicitly before planning.',
+      missingDependencies: [],
+    }
     const { adapter, capability } = matches[0]
     const missing = (capability.requires ?? []).filter(dep => !available.has(dep)).sort(compare)
     const base = { id, adapterId: adapter.id, adapterVersion: adapter.version, semanticLevel: capability.semanticLevel, missingDependencies: missing }
@@ -98,6 +103,7 @@ export function createMigrationPlan(descriptors: AdapterDescriptor[], request: M
   const planId = [
     request.source.id, request.source.version, request.source.revision,
     request.target.id, request.target.version, request.target.revision, request.direction,
+    ...candidates.map(a => 'candidate:' + a.id + '@' + a.version),
     ...capabilities.map(c => [c.id, c.disposition, c.adapterId ?? '-', c.adapterVersion ?? '-', c.semanticLevel ?? '-', c.missingDependencies.join(',')].join(':')),
   ].join('|')
   const blocked = capabilities.some(c => c.disposition === 'unsupported')
