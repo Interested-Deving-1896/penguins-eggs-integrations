@@ -62,3 +62,22 @@ All 31 projects integrated with Penguins-Eggs, organized by domain.
 | dominiksalvet/gitpack | Git-based package manager (POSIX shell) | Shell | 112 | https://github.com/dominiksalvet/gitpack |
 | RaduAnPlay/Github-paser | Bash script to download GitHub releases | Shell | 1 | https://github.com/RaduAnPlay/Github-paser |
 | Alex313031/github-directory-downloader | Download subdirectories from GitHub repos | TypeScript | 3 | https://github.com/Alex313031/github-directory-downloader |
+
+## Core ecosystem repositories (not counted as third-party plugins)
+
+These repositories are first-party generation/product projects that consume and define the integration contract. They are listed separately from the 31 external projects above so the plugin count and maturity status remain accurate.
+
+| Repository | Role | Integration relationship |
+|---|---|---|
+| [Interested-Deving-1896/penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Core Penguins-eggs product and legacy/all-features generation | Host API and generation source; consumes compatible, pinned integration releases. GME coordinates migration and back-porting. |
+| [Interested-Deving-1896/oa-tools](https://github.com/Interested-Deving-1896/oa-tools) | Newer Penguins-eggs generation / tooling line | Generation peer to the legacy/core line; consumes compatible, pinned adapters and supplies migration/back-port targets to GME. |
+
+### Ownership and safety boundaries
+
+- This repository owns reusable optional adapter packages, capability descriptors, compatibility metadata, and adapter contract tests.
+- penguins-eggs and oa-tools own their product semantics, host APIs, and generation-specific behavior. They are not vendored or merged into this repository.
+- GME owns migration planning, direction, conflict reporting, provenance, dry-run, authorization, rollback guidance, and final validation. Adapters provide bounded transformations; they do not decide migration policy.
+- BDFS consumes this repository through a separate BDFS adapter. BDFS does not become the owner of Penguins-eggs runtime plugins.
+- Repository/workflow automation remains in FSA; it is not installed as a runtime plugin.
+- Integrations are discovered from pinned manifests without executing plugin code. Execution is opt-in, least-privilege, and subject to host capability checks.
+- Back-porting is not assumed to be a mathematical inverse. Unsupported or lossy mappings must be reported for review, never silently discarded.
