@@ -53,7 +53,9 @@ describe('GME read-only planner', () => {
   it('keeps distinct adapter versions available for deterministic selection', () => {
     const newer = { ...adapter, version: '2.0.0' }
     assert.equal(discoverAdapters([newer, adapter], request).length, 2)
-    assert.equal(createMigrationPlan([newer, adapter], request).capabilities[0].adapterVersion, '1.2.0')
+    const plan = createMigrationPlan([newer, adapter], request)
+    assert.equal(plan.capabilities[0].disposition, 'manual')
+    assert.match(plan.capabilities[0].explanation, /pin one adapter version/)
   })
   it('rejects identical source and target revisions', () => assert.throws(() => discoverAdapters([adapter], { ...request, target: { ...request.source } }), /must not be the same/))
 })
