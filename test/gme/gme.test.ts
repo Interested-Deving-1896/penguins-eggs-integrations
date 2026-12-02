@@ -41,5 +41,19 @@ describe('GME read-only planner', () => {
     const p = createMigrationPlan([], { ...request, requestedCapabilities: ['kernel.customization'] })
     assert.equal(p.capabilities[0].disposition, 'manual'); assert.equal(p.status, 'review-required')
   })
+  it('rejects invalid semantic levels in untrusted descriptors', () => {
+    const malformed = { ...adapter, capabilities: [{ id: 'bad', semanticLevel: 'guess' }] } as unknown as AdapterDescriptor
+    assert.ok(validateAdapterDescriptor(malformed).includes('capability semanticLevel is invalid'))
+    assert.equal(discoverAdapters([malformed], request).length, 0)
+  })
+  it('does not discard a compatible descriptor after an incompatible duplicate id', () => {
+    const incompatible = { ...adapter, targetGenerations: ['other'] }
+    assert.deepEqual(discoverAdapters([incompatible, adapter], request), [adapter])
+  })
+  it('keeps distinct adapter versions available for deterministic selection', () => {
+    const newer = { ...adapter, version: '2.0.0' }
+    assert.equal(discoverAdapters([newer, adapter], request).length, 2)
+    assert.equal(createMigrationPlan([newer, adapter], request).capabilities[0].adapterVersion, '1.2.0')
+  })
   it('rejects identical source and target revisions', () => assert.throws(() => discoverAdapters([adapter], { ...request, target: { ...request.source } }), /must not be the same/))
 })
