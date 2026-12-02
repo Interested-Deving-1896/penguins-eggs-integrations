@@ -88,7 +88,11 @@ export function createMigrationPlan(descriptors: AdapterDescriptor[], request: M
   ]
   if (capabilities.some(c => c.disposition === 'unsupported' || c.disposition === 'manual')) warnings.push('One or more capabilities require manual handling or are unsupported.')
   if (capabilities.some(c => c.disposition === 'conditional' || c.disposition === 'adaptation-required')) warnings.push('One or more capabilities require dependency, side-effect, or semantic review.')
-  const planId = [request.source.id, request.source.revision, request.target.id, request.target.revision, request.direction, ...capabilities.map(c => c.id + ':' + c.disposition + ':' + (c.adapterId ?? '-'))].join('|')
+  const planId = [
+    request.source.id, request.source.version, request.source.revision,
+    request.target.id, request.target.version, request.target.revision, request.direction,
+    ...capabilities.map(c => c.id + ':' + c.disposition + ':' + (c.adapterId ?? '-') + '@' + (c.adapterVersion ?? '-')),
+  ].join('|')
   const blocked = capabilities.some(c => c.disposition === 'unsupported')
   const review = capabilities.some(c => c.disposition !== 'portable')
   return {
