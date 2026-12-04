@@ -13,8 +13,9 @@
   "counts": {
     "tracked_blob_files": 1217,
     "tracked_tree_entries": 1526,
-    "plugin_directory_candidates": 6,
-    "companion_directory_candidates": 5
+    "plugin_domain_count": 6,
+    "plugin_candidate_count": 43,
+    "git_submodule_count": 15
   },
   "source_document_count_claims": {
     "integrations_readme": "46 plugins across 6 domains; 8 tools described in README prose/table",
@@ -25,7 +26,8 @@
     "The integrations README and INTEGRATIONS.md disagree on the number of plugin integrations (46 vs 49 in the INTEGRATIONS.md introduction, then 46 in its body).",
     "The integrations README describes eight ecosystem tools; INTEGRATIONS.md says four in its opening summary but enumerates eight tool rows, while its hook matrix covers six.",
     "INTEGRATION-SPEC.md describes 31 projects; this is not equivalent to plugin count or companion-tool count.",
-    "Directory counts and path counts are not verified semantic feature counts."
+    "Directory counts and path counts are not verified semantic feature counts.",
+    "The submodule list is now inventoried from .gitmodules; a submodule path is a reference to another repository and must not be mistaken for a fully embedded subtree."
   ],
   "disposition_rules": [
     "No application code is copied by this inventory.",
@@ -9850,6 +9852,136 @@
       "size_bytes": 887,
       "area": "legacy-core",
       "review_status": "path-derived; semantic review pending"
+    }
+  ],
+  "documented_plugin_domains": [
+    "build-infra",
+    "config-management",
+    "decentralized",
+    "dev-workflow",
+    "distribution",
+    "packaging"
+  ],
+  "documented_plugin_candidates": [
+    "build-infra/README.md",
+    "build-infra/btrfs-compat",
+    "build-infra/btrfs-snapshot",
+    "build-infra/buildroot",
+    "build-infra/dwarfs-compress",
+    "build-infra/embiggen-disk",
+    "build-infra/erofs-compress",
+    "build-infra/fuse-overlayfs",
+    "build-infra/go-dmverity",
+    "build-infra/gpt-image",
+    "build-infra/linux-distro-stage3",
+    "build-infra/mkosi",
+    "build-infra/partitionfs",
+    "build-infra/partymix",
+    "build-infra/penguins-eggs-prefix",
+    "build-infra/penguins-eggs-stage3",
+    "build-infra/st-output",
+    "build-infra/verity-squash",
+    "config-management/README.md",
+    "config-management/wardrobe-browse",
+    "config-management/wardrobe-merge",
+    "config-management/wardrobe-mount",
+    "config-management/wardrobe-read",
+    "decentralized/README.md",
+    "decentralized/brig-publish",
+    "decentralized/ipfs-mirror",
+    "decentralized/ipgit-remote",
+    "decentralized/lfs-ipfs",
+    "dev-workflow/README.md",
+    "dev-workflow/dev-tools",
+    "dev-workflow/pr-automation",
+    "dev-workflow/security-scan",
+    "dev-workflow/ts-ci",
+    "distribution/README.md",
+    "distribution/gentoo-installer",
+    "distribution/gogs-registry",
+    "distribution/lfs-tracker",
+    "distribution/opengist-sharing",
+    "distribution/penguins-over-the-air",
+    "packaging/README.md",
+    "packaging/dir-downloader",
+    "packaging/gitpack-install",
+    "packaging/release-downloader"
+  ],
+  "git_submodules": [
+    {
+      "name": "test/fixtures/os_release",
+      "path": "test/fixtures/os_release",
+      "url": "https://github.com/Interested-Deving-1896/os_release"
+    },
+    {
+      "name": "integrations/eggs-ai",
+      "path": "integrations/eggs-ai",
+      "url": "https://github.com/Interested-Deving-1896/eggs-ai.git"
+    },
+    {
+      "name": "integrations/eggs-gui",
+      "path": "integrations/eggs-gui",
+      "url": "https://github.com/Interested-Deving-1896/eggs-gui.git"
+    },
+    {
+      "name": "integrations/penguins-immutable-framework",
+      "path": "integrations/penguins-immutable-framework",
+      "url": "https://github.com/Interested-Deving-1896/penguins-immutable-framework.git"
+    },
+    {
+      "name": "integrations/penguins-powerwash",
+      "path": "integrations/penguins-powerwash",
+      "url": "https://github.com/Interested-Deving-1896/penguins-powerwash.git"
+    },
+    {
+      "name": "integrations/penguins-incus-platform",
+      "path": "integrations/penguins-incus-platform",
+      "url": "https://github.com/Interested-Deving-1896/penguins-incus-platform.git"
+    },
+    {
+      "name": "integrations/penguins-kernel-manager",
+      "path": "integrations/penguins-kernel-manager",
+      "url": "https://github.com/Interested-Deving-1896/penguins-kernel-manager.git"
+    },
+    {
+      "name": "integrations/penguins-eggs-audit",
+      "path": "integrations/penguins-eggs-audit",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-audit.git"
+    },
+    {
+      "name": "integrations/penguins-recovery",
+      "path": "integrations/penguins-recovery",
+      "url": "https://github.com/Interested-Deving-1896/penguins-recovery.git"
+    },
+    {
+      "name": "integrations/penguins-over-the-air",
+      "path": "integrations/penguins-over-the-air",
+      "url": "https://github.com/Interested-Deving-1896/penguins-over-the-air.git"
+    },
+    {
+      "name": "integrations/penguins-distrobuilder",
+      "path": "integrations/penguins-distrobuilder",
+      "url": "https://github.com/Interested-Deving-1896/penguins-distrobuilder.git"
+    },
+    {
+      "name": "integrations/penguins-eggs-stage3",
+      "path": "integrations/penguins-eggs-stage3",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-stage3.git"
+    },
+    {
+      "name": "integrations/penguins-eggs-integrations",
+      "path": "integrations/penguins-eggs-integrations",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations.git"
+    },
+    {
+      "name": "integrations/penguins-eggs-prefix",
+      "path": "integrations/penguins-eggs-prefix",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-prefix.git"
+    },
+    {
+      "name": "integrations/penguins-pivot",
+      "path": "integrations/penguins-pivot",
+      "url": "https://github.com/Interested-Deving-1896/penguins-pivot.git"
     }
   ]
 }
