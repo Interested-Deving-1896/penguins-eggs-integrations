@@ -349,9 +349,8 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Scope the scanner to the agent configuration it is designed to audit.
-    # The job is skipped when this repository has no .claude configuration.
-    if: hashFiles('.claude/**') != ''
+    # Scope the scanner step to agent configuration; no config means no scan.
+    if: always()
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -360,6 +359,7 @@ jobs:
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
       - name: Run AgentShield scan
+        if: hashFiles('.claude/**') != ''
         run: |
           npx --yes ecc-agentshield scan \
             --path .claude \
@@ -493,7 +493,7 @@ jobs:
       - validate-cost-profiles
       - validate-priority-tiers
       - validate-template-config
-      - pytest
+      - node-validation
       - lint-yaml
       - scan-agent-configs
       - validate-workflow-schemas
