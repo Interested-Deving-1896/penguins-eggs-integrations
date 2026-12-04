@@ -66,7 +66,7 @@ describe('GME read-only planner', () => {
   })
   it('rejects unknown and duplicate migration directions', () => {
     const unknown = { ...adapter, directions: ['legacy-to-modern', 'sideways'] } as unknown as AdapterDescriptor
-    const duplicate = { ...adapter, directions: ['legacy-to-modern', 'legacy-to-modern'] }
+    const duplicate = { ...adapter, directions: ['legacy-to-modern', 'legacy-to-modern'] } as unknown as AdapterDescriptor
     assert.ok(validateAdapterDescriptor(unknown).includes('directions contains an invalid migration direction'))
     assert.ok(validateAdapterDescriptor(duplicate).includes('directions must not contain duplicates'))
   })
