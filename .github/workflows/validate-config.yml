@@ -331,7 +331,8 @@ jobs:
         # yamllint is the Python reference linter (same rules as yamllint-ts in yaml-tooling_deving).
         # Rules are defined in .yamllint.yml at the repo root.
         run: |
-          mapfile -d '' yaml_files < <(find config -type f \\( -name '*.yml' -o -name '*.yaml' \\) -print0)
+          shopt -s nullglob
+          yaml_files=(config/*.yml config/*.yaml)
           if (( ${#yaml_files[@]} == 0 )); then
             echo "No YAML configuration files found under config/."
             exit 0
