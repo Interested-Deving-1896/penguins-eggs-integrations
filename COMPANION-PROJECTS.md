@@ -4,6 +4,8 @@ This catalogue registers the 13 named repositories as independently versioned co
 
 The machine-readable inventory is [`config/companion-projects.json`](config/companion-projects.json), validated against [`schemas/companion-projects.schema.json`](schemas/companion-projects.schema.json). Each entry records its default branch and the exact commit inspected for this initial inventory. These commit pins are review baselines, not automatic update instructions.
 
+The broader owner-profile discovery snapshot is maintained separately in [docs/PROFILE-REPOSITORY-DISCOVERY.md](docs/PROFILE-REPOSITORY-DISCOVERY.md) and [`config/profile-repository-search.json`](config/profile-repository-search.json). It records all repositories returned by the supplied `Penguins-eggs` profile search, including core generations and candidates not yet accepted into this companion registry. Discovery does not imply integration or activation.
+
 ## Companion projects
 
 | Project | Purpose | Relationship / integration mode | Initial status |
