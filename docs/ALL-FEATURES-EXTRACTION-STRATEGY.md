@@ -26,7 +26,7 @@ A GitHub recursive-tree comparison performed for this strategy found:
 - 501 paths present only on `all-features`.
 - 16 paths present only on `master`.
 
-These are path-overlap counts, not a semantic feature count or proof that shared files are equivalent. They are a useful baseline for the detailed feature and provenance audit. The current `all-features` head is newer than the November 23 preservation ref; preserve and track both refs without rewriting either.
+These are path-overlap counts, not a semantic feature count or proof that shared files are equivalent. They are a useful baseline for the detailed feature and provenance audit. A complete machine-readable Git tree snapshot (all 1,526 tree entries, including 1,217 blobs, with paths, modes, object SHAs and sizes) is preserved in [migration/all-features-source-tree.json](../migration/all-features-source-tree.json), generated from the exact `all-features` commit above; GitHub reported the recursive tree as not truncated. The current `all-features` head is newer than the November 23 preservation ref; preserve and track both refs without rewriting either.
 
 ## Why the complete branch should not be copied here
 
