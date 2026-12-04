@@ -57,5 +57,24 @@ describe('GME read-only planner', () => {
     assert.equal(plan.capabilities[0].disposition, 'manual')
     assert.match(plan.capabilities[0].explanation, /pin one adapter version/)
   })
+  it('rejects empty and duplicate generation identifiers', () => {
+    const empty = { ...adapter, sourceGenerations: ['legacy', ' '] }
+    const duplicate = { ...adapter, targetGenerations: ['modern', 'modern'] }
+    assert.ok(validateAdapterDescriptor(empty).includes('sourceGenerations must contain only non-empty strings'))
+    assert.ok(validateAdapterDescriptor(duplicate).includes('targetGenerations must not contain duplicates'))
+    assert.equal(discoverAdapters([empty], request).length, 0)
+  })
+  it('rejects unknown and duplicate migration directions', () => {
+    const unknown = { ...adapter, directions: ['legacy-to-modern', 'sideways'] } as unknown as AdapterDescriptor
+    const duplicate = { ...adapter, directions: ['legacy-to-modern', 'legacy-to-modern'] }
+    assert.ok(validateAdapterDescriptor(unknown).includes('directions contains an invalid migration direction'))
+    assert.ok(validateAdapterDescriptor(duplicate).includes('directions must not contain duplicates'))
+  })
+  it('rejects duplicate or blank capability dependencies', () => {
+    const duplicate = { ...adapter, capabilities: [{ id: 'wardrobe.read', semanticLevel: 'equivalent' as const, requires: ['git', 'git'] }] }
+    const blank = { ...adapter, capabilities: [{ id: 'wardrobe.read', semanticLevel: 'equivalent' as const, requires: [' '] }] }
+    assert.ok(validateAdapterDescriptor(duplicate).includes('capability requires must contain unique non-empty dependency strings'))
+    assert.ok(validateAdapterDescriptor(blank).includes('capability requires must contain unique non-empty dependency strings'))
+  })
   it('rejects identical source and target revisions', () => assert.throws(() => discoverAdapters([adapter], { ...request, target: { ...request.source } }), /must not be the same/))
 })
