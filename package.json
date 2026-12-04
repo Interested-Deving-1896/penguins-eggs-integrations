@@ -33,6 +33,10 @@
     "./packaging": {
       "import": "./dist/src/packaging/index.js",
       "types": "./dist/src/packaging/index.d.ts"
+    },
+    "./gme": {
+      "import": "./dist/src/gme/index.js",
+      "types": "./dist/src/gme/index.d.ts"
     }
   },
   "bin": {
@@ -42,6 +46,8 @@
     "dist/",
     "src/",
     "bin/",
+    "schemas/",
+    "docs/",
     "tsconfig.json",
     "plugins/dev-workflow/pr-automation/",
     "plugins/dev-workflow/security-scan/",
@@ -62,6 +68,7 @@
     "test:phase4": "mocha 'test/phase4/**/*.test.ts'",
     "test:phase5": "mocha 'test/phase5/**/*.test.ts'",
     "test:phase6": "mocha 'test/phase6/**/*.test.ts'",
+    "test:gme": "mocha 'test/gme/**/*.test.ts'",
     "validate": "bash test/validate.sh",
     "prepare": "tsc",
     "prepublishOnly": "npm run build && npm test"
@@ -78,7 +85,9 @@
     "system-transparency",
     "btrfs",
     "wardrobe",
-    "gitfs"
+    "gitfs",
+    "gme",
+    "migration"
   ],
   "author": "penguins-eggs-integrations",
   "license": "MIT",
