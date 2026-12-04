@@ -274,10 +274,10 @@ jobs:
           INPUTS_JSON: ${{ toJSON(inputs) }}
         run: bash scripts/write-summary.sh
 
-  pytest:
-    name: Validator unit tests
+  node-validation:
+    name: Build and test TypeScript package
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -285,22 +285,17 @@ jobs:
           egress-policy: audit
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Cache pip packages
-        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # ratchet:actions/cache@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ratchet:actions/setup-node@v4.4.0
         with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-pytest-${{ hashFiles('**/requirements*.txt', '**/pyproject.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-pytest-
-            ${{ runner.os }}-pip-
-
-      - name: Install pytest
-        run: pip install pytest --quiet
-
-      - name: Run tests
-        run: python3 -m pytest tests/ -v --tb=short
-
+          node-version: '20'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build package
+        run: npm run build
+      - name: Run Mocha test suite
+        run: npm test
       - name: Write summary
         if: always()
         env:
@@ -336,13 +331,12 @@ jobs:
         # yamllint is the Python reference linter (same rules as yamllint-ts in yaml-tooling_deving).
         # Rules are defined in .yamllint.yml at the repo root.
         run: |
-          yamllint -c .yamllint.yml \
-            config/gitlab-subgroups.yml \
-            config/workflow-cost-profiles.yml \
-            config/workflow-priority-tiers.yml \
-            config/workflow-sync.yml \
-            config/template-manifest.yml \
-            config/template-consumers.yml
+          mapfile -d '' yaml_files < <(find config -type f \\( -name '*.yml' -o -name '*.yaml' \\) -print0)
+          if (( ${#yaml_files[@]} == 0 )); then
+            echo "No YAML configuration files found under config/."
+            exit 0
+          fi
+          yamllint -c .yamllint.yml "${yaml_files[@]}"
 
       - name: Write summary
         if: always()
@@ -355,8 +349,9 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Opt-in: only runs when the secret is set. Fails on critical findings.
-    if: always()
+    # Scope the scanner to the agent configuration it is designed to audit.
+    # The job is skipped when this repository has no .claude configuration.
+    if: hashFiles('.claude/**') != ''
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -364,40 +359,28 @@ jobs:
           egress-policy: audit
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
       - name: Run AgentShield scan
-        # Scans .claude/ for hardcoded secrets, permission misconfigs, hook
-        # injection vectors, and MCP server risks. Fails on critical findings.
         run: |
           npx --yes ecc-agentshield scan \
-            --path . \
+            --path .claude \
             --format json \
-            --output /tmp/agentshield-report.json || true
-          # Parse report and fail if any critical findings exist
+            --output /tmp/agentshield-report.json
           python3 - << 'PYEOF'
-          import json, sys, os
+          import json, sys
           report_path = "/tmp/agentshield-report.json"
-          if not os.path.exists(report_path):
-              print("AgentShield: no report generated (no .claude/ directory or scan skipped)")
-              sys.exit(0)
-          try:
-              report = json.load(open(report_path))
-          except Exception as e:
-              print(f"AgentShield: could not parse report: {e}")
-              sys.exit(0)
+          with open(report_path, encoding="utf-8") as report_file:
+              report = json.load(report_file)
           findings = report.get("findings", [])
-          criticals = [f for f in findings if f.get("severity") == "critical"]
-          grade = report.get("grade", "?")
-          score = report.get("score", "?")
-          print(f"AgentShield grade: {grade} ({score}/100)")
-          print(f"Total findings: {len(findings)} ({len(criticals)} critical)")
+          criticals = [finding for finding in findings if finding.get("severity") == "critical"]
+          print(f"AgentShield findings: {len(findings)} ({len(criticals)} critical)")
           if criticals:
-              print("Critical findings:")
-              for f in criticals[:10]:
-                  print(f"  [{f.get('severity','?')}] {f.get('title','?')} — {f.get('file','?')}:{f.get('line','?')}")
+              for finding in criticals[:20]:
+                  print(
+                      f"[critical] {finding.get('title', '?')} — "
+                      f"{finding.get('file', '?')}:{finding.get('line', '?')}"
+                  )
               sys.exit(1)
           PYEOF
-
       - name: Upload AgentShield report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # ratchet:actions/upload-artifact@v7
@@ -405,7 +388,6 @@ jobs:
           name: agentshield-report
           path: /tmp/agentshield-report.json
           if-no-files-found: ignore
-
       - name: Write summary
         if: always()
         env:
