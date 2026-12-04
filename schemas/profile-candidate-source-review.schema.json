@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/main/schemas/profile-candidate-source-review.schema.json",
+  "title": "Penguins-eggs Profile Candidate Source Review",
+  "description": "Read-only disposition inventory; not an executable plugin manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_kind", "review_date", "discovery_parent", "review_method", "policy", "candidates"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_kind": {"const": "profile-candidate-source-review"},
+    "review_date": {"type": "string", "format": "date"},
+    "discovery_parent": {"type": "string"},
+    "review_method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readme_reviewed", "repository_metadata_reviewed", "selected_tree_workflow_or_script_reviewed", "full_source_audit", "code_executed", "dependencies_installed", "license_fully_verified", "commit_pins_verified"],
+      "properties": {
+        "readme_reviewed": {"const": true},
+        "repository_metadata_reviewed": {"const": true},
+        "selected_tree_workflow_or_script_reviewed": {"type": "boolean"},
+        "full_source_audit": {"const": false},
+        "code_executed": {"const": false},
+        "dependencies_installed": {"const": false},
+        "license_fully_verified": {"const": false},
+        "commit_pins_verified": {"const": false}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discovery_only", "no_automatic_activation", "no_vendoring", "no_automatic_installation_or_execution", "no_automatic_runtime_dependency", "upstream_pieroproietti_writes_prohibited"],
+      "properties": {
+        "discovery_only": {"const": true},
+        "no_automatic_activation": {"const": true},
+        "no_vendoring": {"const": true},
+        "no_automatic_installation_or_execution": {"const": true},
+        "no_automatic_runtime_dependency": {"const": true},
+        "upstream_pieroproietti_writes_prohibited": {"const": true}
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "default_branch", "role", "disposition", "evidence"],
+        "properties": {
+          "repository": {"type": "string", "pattern": "^Interested-Deving-1896/[A-Za-z0-9._-]+$"},
+          "default_branch": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1},
+          "disposition": {"type": "string", "minLength": 1},
+          "evidence": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
