@@ -9983,5 +9983,52 @@
       "path": "integrations/penguins-pivot",
       "url": "https://github.com/Interested-Deving-1896/penguins-pivot.git"
     }
-  ]
+  ],
+  "sampled_embedded_vs_standalone_file_comparison": {
+    "method": "Exact Git blob SHA comparison for six representative implementation files, not a complete directory diff.",
+    "results": [
+      {
+        "embedded_path": "integrations/plugins/build-infra/st-output/st-output.ts",
+        "standalone_path": "plugins/build-infra/st-output/st-output.ts",
+        "status": "identical",
+        "blob_sha": "1f8d694c56ac938f5d506754c75cf5966e1bd683"
+      },
+      {
+        "embedded_path": "integrations/plugins/config-management/wardrobe-read/wardrobe-read.ts",
+        "standalone_path": "plugins/config-management/wardrobe-read/wardrobe-read.ts",
+        "status": "identical",
+        "blob_sha": "792cf944ecfb48936d565b5ce9349082dbfc5e27"
+      },
+      {
+        "embedded_path": "integrations/plugins/decentralized/brig-publish/brig-publisher.ts",
+        "standalone_path": "plugins/decentralized/brig-publish/brig-publisher.ts",
+        "status": "identical",
+        "blob_sha": "2c78278fac9399e0b8f32882894afe49cbba1976"
+      },
+      {
+        "embedded_path": "integrations/plugins/dev-workflow/security-scan/verity-ops-pipeline.ts",
+        "standalone_path": "plugins/dev-workflow/security-scan/verity-ops-pipeline.ts",
+        "status": "missing-from-standalone-path"
+      },
+      {
+        "embedded_path": "integrations/plugins/distribution/gentoo-installer/gentoo-installer.ts",
+        "standalone_path": "plugins/distribution/gentoo-installer/gentoo-installer.ts",
+        "status": "missing-from-standalone-path"
+      },
+      {
+        "embedded_path": "integrations/plugins/packaging/release-downloader/eggs-download.sh",
+        "standalone_path": "plugins/packaging/release-downloader/eggs-download.sh",
+        "status": "different",
+        "embedded_blob_sha": "d299320f010581d91d5c139b00bc02d7ae749617",
+        "standalone_blob_sha": "be3ff2a32afa67b3398fedd3a3301e4c9cf383cd"
+      }
+    ],
+    "summary": {
+      "sampled": 6,
+      "identical": 3,
+      "different": 1,
+      "missing": 2
+    },
+    "interpretation": "This sample proves that the embedded and standalone trees are not uniformly identical or uniformly separate. Expand to a complete path/hash/content diff before selecting a canonical source or moving files."
+  }
 }
