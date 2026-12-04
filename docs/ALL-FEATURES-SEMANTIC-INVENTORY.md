@@ -63,3 +63,19 @@ The legacy root `package.json` declares `penguins-eggs-integrations` as `file:./
 - [ ] Port selected capabilities to the new C/Go generation and verify parity independently.
 
 **Status:** first evidence-backed inventory baseline only. It is not full extraction, feature parity, test certification or approval to execute privileged integrations.
+
+
+## Initial embedded-versus-standalone comparison sample
+
+A first exact Git blob-SHA comparison was run on six representative plugin implementation files against the standalone `penguins-eggs-integrations` repository's `master` branch:
+
+| Domain | Sample | Result |
+|---|---|---|
+| Build infrastructure | `st-output/st-output.ts` | Identical blob SHA |
+| Configuration management | `wardrobe-read/wardrobe-read.ts` | Identical blob SHA |
+| Decentralized | `brig-publish/brig-publisher.ts` | Identical blob SHA |
+| Developer workflow | `security-scan/verity-ops-pipeline.ts` | No file at the corresponding standalone path |
+| Distribution | `gentoo-installer/gentoo-installer.ts` | No file at the corresponding standalone path |
+| Packaging | `release-downloader/eggs-download.sh` | Present but different blob SHA |
+
+This is a **six-file sample only**, not a full diff. It demonstrates that the embedded and standalone trees are not uniformly identical or uniformly separate. A complete path/hash/content comparison is required before selecting a canonical source or moving files.
