@@ -39,16 +39,30 @@ export function validateAdapterDescriptor(d: AdapterDescriptor): string[] {
   if (!d.id?.trim()) errors.push('id is required')
   if (!d.version?.trim()) errors.push('version is required')
   if (!d.domain?.trim()) errors.push('domain is required')
-  if (!d.sourceGenerations?.length) errors.push('sourceGenerations must not be empty')
-  if (!d.targetGenerations?.length) errors.push('targetGenerations must not be empty')
-  if (!d.directions?.length) errors.push('directions must not be empty')
+  const validateStringList = (value: unknown, label: string): void => {
+    if (!Array.isArray(value) || value.length === 0) {
+      errors.push(label + ' must be a non-empty array')
+      return
+    }
+    if (value.some(item => typeof item !== 'string' || !item.trim())) errors.push(label + ' must contain only non-empty strings')
+    if (new Set(value).size !== value.length) errors.push(label + ' must not contain duplicates')
+  }
+  validateStringList(d.sourceGenerations, 'sourceGenerations')
+  validateStringList(d.targetGenerations, 'targetGenerations')
+  if (!Array.isArray(d.directions) || d.directions.length === 0) {
+    errors.push('directions must be a non-empty array')
+  } else {
+    if (d.directions.some(direction => !['legacy-to-modern', 'modern-to-legacy'].includes(direction))) errors.push('directions contains an invalid migration direction')
+    if (new Set(d.directions).size !== d.directions.length) errors.push('directions must not contain duplicates')
+  }
   if (!Array.isArray(d.capabilities)) errors.push('capabilities must be an array')
   if (Array.isArray(d.capabilities)) {
     if (new Set(d.capabilities.map(c => c.id)).size !== d.capabilities.length) errors.push('capability IDs must be unique within an adapter')
     for (const capability of d.capabilities) {
       if (!capability || typeof capability.id !== 'string' || !capability.id.trim()) errors.push('every capability requires a non-empty id')
       if (!['native', 'equivalent', 'partial', 'unavailable'].includes(capability.semanticLevel)) errors.push('capability semanticLevel is invalid')
-      if (capability.requires !== undefined && (!Array.isArray(capability.requires) || capability.requires.some(dep => typeof dep !== 'string' || !dep.trim()))) errors.push('capability requires must contain non-empty dependency strings')
+      if (capability.description !== undefined && typeof capability.description !== 'string') errors.push('capability description must be a string')
+      if (capability.requires !== undefined && (!Array.isArray(capability.requires) || capability.requires.some(dep => typeof dep !== 'string' || !dep.trim()) || new Set(capability.requires).size !== capability.requires.length)) errors.push('capability requires must contain unique non-empty dependency strings')
     }
   }
   if (typeof d.dryRun !== 'boolean') errors.push('dryRun must be boolean')
