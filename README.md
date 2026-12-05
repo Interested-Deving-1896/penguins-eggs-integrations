@@ -17,7 +17,7 @@ least-privilege execution, and environment-specific verification.
 
 See [the integration lifecycle and safety contract](docs/INTEGRATION-LIFECYCLE-AND-SAFETY.md),
 the [machine-readable manifest schema](schemas/integration-manifest.schema.json),
-and its [non-activating example](examples/integration-manifest.example.json).
+and its [non-activating example](examples/integration-manifest.example.json). A valid manifest is descriptive, not authorization.
 
 ## Architecture
 
