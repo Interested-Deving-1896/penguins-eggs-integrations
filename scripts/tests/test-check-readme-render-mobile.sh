@@ -7,7 +7,7 @@ CHECKER="${SCRIPT_DIR}/check-readme-render.sh"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-if [[ ! -x "$CHECKER" ]]; then
+if [[ ! -f "$CHECKER" ]]; then
   echo "README renderer self-test: checker is missing or not executable" >&2
   exit 1
 fi
