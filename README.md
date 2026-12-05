@@ -9,6 +9,17 @@
 _Description pending._
 <!-- AI:end:what-it-does -->
 
+## Integration lifecycle and safety
+
+The catalogue and adapter prototypes do not imply that a companion project is
+installed, enabled, production-ready, or invoked by Penguins-Eggs core.
+Integrations start inactive and require source review, explicit approval,
+least-privilege execution, and environment-specific verification.
+
+See [the integration lifecycle and safety contract](docs/INTEGRATION-LIFECYCLE-AND-SAFETY.md),
+the [machine-readable manifest schema](schemas/integration-manifest.schema.json),
+and its [non-activating example](examples/integration-manifest.example.json).
+
 ## Architecture
 
 <!-- AI:start:architecture -->
