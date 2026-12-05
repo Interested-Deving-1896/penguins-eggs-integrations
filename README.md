@@ -1,4 +1,3 @@
-[update-readmes]   Mode: rewrite — migrating to template structure...
 # penguins-eggs-integrations
 
 [![Built with Ona](https://ona.com/build-with-ona.svg)](https://app.ona.com/#https://github.com/Interested-Deving-1896/penguins-eggs-integrations) [![KDE Eco](https://img.shields.io/badge/KDE%20Eco-certified-brightgreen?logo=kde&logoColor=white&style=flat-square)](https://eco.kde.org/) [![Blue Angel](https://img.shields.io/badge/Blue%20Angel-DE--UZ%20215-0055a4?style=flat-square)](https://www.blauer-engel.de/en/certification/criteria)
@@ -8,6 +7,17 @@
 <!-- AI:start:what-it-does -->
 _Description pending._
 <!-- AI:end:what-it-does -->
+
+## Integration lifecycle and safety
+
+The catalogue and adapter prototypes do not imply that a companion project is
+installed, enabled, production-ready, or invoked by Penguins-Eggs core.
+Integrations start inactive and require source review, explicit approval,
+least-privilege execution, and environment-specific verification.
+
+See [the integration lifecycle and safety contract](docs/INTEGRATION-LIFECYCLE-AND-SAFETY.md),
+the [machine-readable manifest schema](schemas/integration-manifest.schema.json),
+and its [non-activating example](examples/integration-manifest.example.json). A valid manifest is descriptive, not authorization.
 
 ## Architecture
 
