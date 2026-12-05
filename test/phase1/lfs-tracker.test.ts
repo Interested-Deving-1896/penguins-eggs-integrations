@@ -80,7 +80,7 @@ describe('LfsTracker', () => {
     })
   })
 
-  describe('track()', () => {
+  // Publication defaults to opt-in even when local LFS tracking is enabled.\n  describe('track()', () => {
     it('should return committed:false when LFS is disabled', async () => {
       // Default config has enabled: false
       const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
