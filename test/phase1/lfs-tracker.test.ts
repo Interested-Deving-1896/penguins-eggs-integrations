@@ -158,7 +158,7 @@ describe('LfsConfig', () => {
     const config = loadLfsConfig()
     expect(config.enabled).to.be.false
     expect(config.remote).to.equal('origin')
-    expect(config.auto_push).to.be.true
+    expect(config.auto_push).to.be.false
     expect(config.track_patterns).to.deep.equal(['*.iso', '*.img'])
   })
 })
