@@ -80,6 +80,7 @@ describe('LfsTracker', () => {
     })
   })
 
+  // Publication defaults to opt-in even when local LFS tracking is enabled.
   describe('track()', () => {
     it('should return committed:false when LFS is disabled', async () => {
       // Default config has enabled: false
@@ -158,7 +159,7 @@ describe('LfsConfig', () => {
     const config = loadLfsConfig()
     expect(config.enabled).to.be.false
     expect(config.remote).to.equal('origin')
-    expect(config.auto_push).to.be.true
+    expect(config.auto_push).to.be.false
     expect(config.track_patterns).to.deep.equal(['*.iso', '*.img'])
   })
 })
