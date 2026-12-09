@@ -108,14 +108,14 @@ describe('BrigPublisher', () => {
         ['brig cat', { code: 0, data: '{"content_hash":"QmTestHash123"}' }],
       ]))
       const publisher = new BrigPublisher(mock.exec, false, ENABLED_IPFS_CONFIG)
-      const isoPath = createMockIso(tempDir, "unsafe'; touch /tmp/pwned; '.iso")
+      const isoPath = createMockIso(tempDir, "unsafe'; touch pwned; '.iso")
 
       await publisher.publish(isoPath)
 
       const stage = mock.getCommands().find(command => command.includes('brig stage')) || ''
       const quotedPath = "'" + isoPath.replace(/'/g, "'\\''") + "'"
       expect(stage).to.include(quotedPath)
-      expect(stage).not.to.include("; touch /tmp/pwned; ")
+      expect(stage).not.to.include("; touch pwned; ")
     })
     it('should stage, commit, and return result when brig is available', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
