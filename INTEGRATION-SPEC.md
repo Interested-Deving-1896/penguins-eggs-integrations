@@ -2,9 +2,11 @@
 
 ## Scope
 
-Integrate 31 git-based projects into Penguins-Eggs across 6 feature domains.
-Each integration is specified with: trigger, dependencies, interface, and
-acceptance criteria.
+Target: integrate 31 git-based projects into Penguins-Eggs across 6 feature domains.
+Each target is specified with: trigger, dependencies, interface, and acceptance
+criteria. This document is a roadmap, not evidence that every target is implemented
+or activated. Public TypeScript exports are opt-in APIs; downstream eggs hooks,
+real-service compatibility, and acceptance checks must be completed separately.
 
 ---
 
@@ -134,8 +136,9 @@ eggs wardrobe get <repo-url>/costumes/<name> --dest /path/to/local/wardrobe
 ```yaml
 # /etc/penguins-eggs.d/ipfs.yaml
 ipfs:
+  enabled: false  # set true only after configuring and reviewing the destination
   backend: brig  # or raw-ipfs
-  auto_publish: true
+  auto_publish: false  # automatic network publication is a separate explicit opt-in
   encrypt: true
   pin_services:
     - pinata
@@ -152,10 +155,13 @@ eggs ipfs list                     # list published ISOs
 
 **Implementation:**
 1. Add `ipfs.ts` module to eggs `src/lib/`
-2. After ISO production:
-   - `brig stage <iso-path>`
-   - `brig commit "eggs: <distro> <version>"`
-   - `brig push` (to configured remote)
+2. A caller must explicitly enable the integration before manual publication.
+3. Automatic post-production publication is not wired by this repository alone;
+   a downstream eggs hook and separate authorization are required.
+4. When explicitly authorized, the publisher:
+   - stages the ISO with `brig stage <iso-path>`
+   - commits with `brig commit "eggs: <distro> <version>"`
+   - pushes only to a configured and reviewed remote
 3. Record CID in build metadata
 4. Support `brig gateway` for HTTP access
 
