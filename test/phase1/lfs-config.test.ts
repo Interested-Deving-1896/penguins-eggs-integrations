@@ -57,6 +57,17 @@ lfs:
     expect(parsed.track_patterns).to.have.lengthOf(3)
   })
 
+  it('should return safe defaults for malformed YAML', () => {
+    const parsed = parseLfsConfig('lfs: [unterminated')
+    expect(parsed).to.deep.equal({
+      enabled: false,
+      remote: 'origin',
+      server: '',
+      auto_push: false,
+      track_patterns: ['*.iso', '*.img'],
+    })
+  })
+
   it('should fail closed on truthy strings and invalid field types', () => {
     const parsed = parseLfsConfig(`
 lfs:
