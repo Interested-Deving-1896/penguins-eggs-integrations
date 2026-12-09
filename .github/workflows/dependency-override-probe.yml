@@ -1,0 +1,84 @@
+name: Probe patched Mocha transitive dependencies
+
+on:
+  push:
+    branches:
+      - security/probe-mocha12-patched-glob-minimatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-override-probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Regenerate, build, test, and audit candidate graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
+        with:
+          egress-policy: audit
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ratchet:actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - name: Apply candidate-only scoped overrides and regenerate lockfile
+        run: |
+          npm pkg set 'overrides.mocha.glob=^14.0.8' 'overrides.mocha.minimatch=^11.0.11'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install regenerated graph without lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Build TypeScript package
+        run: npm run build
+      - name: Run full Mocha suite
+        run: npm test
+      - name: Audit regenerated graph
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit-probe.json
+          audit_status=$?
+          set -e
+          AUDIT_STATUS="$audit_status" node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit-probe.json', 'utf8'));
+          if (report.error) {
+            console.error(report.error.summary || report.error.code || 'npm audit failed');
+            process.exit(2);
+          }
+          const totals = report.metadata?.vulnerabilities || {};
+          console.log('Candidate audit totals:', JSON.stringify(totals));
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              range: item.range,
+              fixAvailable: item.fixAvailable,
+              via: (item.via || []).map(v => typeof v === 'string' ? v : {
+                name: v.name, title: v.title, url: v.url, range: v.range
+              })
+            }));
+          }
+          if (Object.values(totals).some(count => count > 0)) {
+            console.error('Candidate graph is not advisory-free.');
+            process.exit(1);
+          }
+          NODE
+      - name: Upload generated lockfile and audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ratchet:actions/upload-artifact@v4
+        with:
+          name: dependency-override-probe
+          path: |
+            package.json
+            package-lock.json
+            npm-audit-probe.json
+          if-no-files-found: error
+          retention-days: 7
