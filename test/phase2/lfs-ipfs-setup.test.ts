@@ -120,8 +120,9 @@ describe('LfsIpfsSetup', () => {
 
       const command = mock.getCommands().find(item => item.includes('lfs.standalonetransferagent')) || ''
       const quotedDir = "'" + path.resolve(unsafeDir).replace(/'/g, "'\\''") + "'"
-      expect(command).to.include(quotedDir)
-      expect(command).not.to.include('; touch /tmp/pwned; ')
+      expect(command).to.equal(
+        'git -C ' + quotedDir + ' config lfs.standalonetransferagent ipfs'
+      )
     })
     it('should create .lfsconfig if it does not exist', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
