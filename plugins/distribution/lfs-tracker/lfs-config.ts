@@ -49,7 +49,7 @@ export function parseLfsConfig(raw: string): ILfsConfig {
   const patterns = values.track_patterns
   const trackPatterns = Array.isArray(patterns) &&
     patterns.every((item): item is string =>
-      typeof item === 'string' && item.trim().length > 0 && !/[\\r\\n\\0]/.test(item)
+      typeof item === 'string' && item.trim().length > 0 && !/[\r\n\0]/.test(item)
     )
     ? patterns
     : [...DEFAULT_CONFIG.track_patterns]
