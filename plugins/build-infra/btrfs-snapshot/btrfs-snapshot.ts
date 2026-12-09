@@ -41,6 +41,9 @@ export class BtrfsSnapshot {
 
   private resolveSnapshotPath(name: string): string {
     assertSnapshotName(name)
+    if (!fs.existsSync(this.snapshotDir)) {
+      throw new Error(`Snapshot not found: ${name}`)
+    }
     const base = fs.realpathSync(this.snapshotDir)
     const target = path.resolve(base, name)
     if (path.dirname(target) !== base || !fs.existsSync(target)) {
