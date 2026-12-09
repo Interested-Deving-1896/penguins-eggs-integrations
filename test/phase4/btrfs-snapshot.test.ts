@@ -39,7 +39,7 @@ describe('BtrfsSnapshot', () => {
 
     it('should check specific mountpoint', async () => {
       const mock = createMockExec(new Map([
-        [/stat -f -c %T '\\/home'/, { code: 0, data: 'btrfs' }],
+        [/stat -f -c %T '\/home'/, { code: 0, data: 'btrfs' }],
       ]))
       const snap = new BtrfsSnapshot(mock.exec)
 
