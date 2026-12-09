@@ -1,13 +1,6 @@
 /**
  * plugins/decentralized/brig-publish/brig-publisher.ts
  * Publishes eggs ISOs to IPFS via brig (sahib/brig).
- *
- * Brig provides:
- * - Git-like versioning of files on IPFS
- * - Encryption at rest
- * - FUSE mount for local access
- * - HTTP gateway for browser downloads
- * - Deduplication across versions
  */
 
 import fs from 'node:fs'
@@ -23,158 +16,171 @@ export interface BrigPublishResult {
   gatewayUrl?: string
 }
 
+function shellQuote(value: string): string {
+  return "'" + value.replace(/'/g, "'\\''") + "'"
+}
+
 export class BrigPublisher {
   private config: IIpfsConfig
   private exec: ExecFn
   private verbose: boolean
 
-  constructor(exec: ExecFn, verbose = false) {
-    this.config = loadIpfsConfig()
+  constructor(exec: ExecFn, verbose = false, config: IIpfsConfig = loadIpfsConfig()) {
+    this.config = config
     this.exec = exec
     this.verbose = verbose
   }
 
-  /**
-   * Check if brig daemon is running and accessible.
-   */
+  private async run(command: string, message: string): Promise<{ code: number; data: string; error?: string }> {
+    const result = await this.exec(command, { echo: this.verbose })
+    if (result.code !== 0) {
+      throw new Error(result.error || message)
+    }
+    return result
+  }
+
   async isAvailable(): Promise<boolean> {
     const result = await this.exec('brig whoami', { capture: true })
     return result.code === 0
   }
 
-  /**
-   * Check if brig is installed.
-   */
   async isInstalled(): Promise<boolean> {
     const result = await this.exec('command -v brig', { capture: true })
     return result.code === 0
   }
 
-  /**
-   * Initialize brig repository if not already initialized.
-   */
   async init(repoName: string): Promise<void> {
     const whoami = await this.exec('brig whoami', { capture: true })
     if (whoami.code !== 0) {
-      await this.exec(`brig init ${repoName}`, { echo: this.verbose })
+      await this.run('brig init ' + shellQuote(repoName), 'Brig repository initialization failed')
     }
   }
 
   /**
-   * Publish an ISO to brig.
-   * Stages the file, commits with metadata, and optionally pushes to a remote.
+   * Publishing is a network/storage write and requires explicit enabled=true.
+   * Automatic publication is a separate opt-in and is not performed here.
    */
   async publish(isoPath: string): Promise<BrigPublishResult> {
+    if (!this.config.enabled) {
+      throw new Error('IPFS integration is disabled; set enabled: true to authorize explicit publication')
+    }
     if (!(await this.isAvailable())) {
       throw new Error('brig daemon not running. Start with: brig daemon launch')
     }
 
-    const filename = path.basename(isoPath)
-    const stats = fs.statSync(isoPath)
+    const resolvedIsoPath = path.resolve(isoPath)
+    const stats = fs.statSync(resolvedIsoPath)
+    if (!stats.isFile()) {
+      throw new Error('ISO path must identify a regular file')
+    }
 
-    // Stage the ISO in brig
-    const brigPath = `/isos/${filename}`
-    await this.exec(`brig stage "${isoPath}" "${brigPath}"`, { echo: this.verbose })
+    const filename = path.basename(resolvedIsoPath)
+    const brigPath = '/isos/' + filename
 
-    // Commit with metadata
+    await this.run(
+      'brig stage ' + shellQuote(resolvedIsoPath) + ' ' + shellQuote(brigPath),
+      'Brig failed to stage the ISO'
+    )
+
     const timestamp = new Date().toISOString()
-    await this.exec(`brig commit "eggs: ${filename} ${timestamp}"`, { echo: this.verbose })
+    await this.run(
+      'brig commit ' + shellQuote('eggs: ' + filename + ' ' + timestamp),
+      'Brig failed to commit the staged ISO'
+    )
 
-    // Get the CID
-    const catResult = await this.exec(`brig cat --format json "${brigPath}"`, { capture: true })
+    const catResult = await this.exec('brig cat --format json ' + shellQuote(brigPath), { capture: true })
     let cid = ''
     if (catResult.code === 0) {
       try {
         const info = JSON.parse(catResult.data)
-        cid = info.content_hash || info.hash || ''
+        cid = typeof info.content_hash === 'string'
+          ? info.content_hash
+          : typeof info.hash === 'string' ? info.hash : ''
       } catch {
-        // Fall back to getting hash from stat
-        const statResult = await this.exec(`brig info "${brigPath}"`, { capture: true })
-        cid = statResult.data.trim()
+        // Try the info fallback below.
       }
     }
-
-    // Push to remote if configured
-    if (this.config.brig_remote) {
-      await this.exec(`brig push "${this.config.brig_remote}"`, { echo: this.verbose })
+    if (!cid) {
+      const statResult = await this.exec('brig info ' + shellQuote(brigPath), { capture: true })
+      if (statResult.code !== 0 || !statResult.data.trim()) {
+        throw new Error(statResult.error || 'Brig did not return a content identifier')
+      }
+      cid = statResult.data.trim()
     }
 
-    // Pin to external services
+    if (this.config.brig_remote) {
+      await this.run(
+        'brig push ' + shellQuote(this.config.brig_remote),
+        'Brig failed to push to the configured remote'
+      )
+    }
+
     for (const service of this.config.pin_services) {
       await this.pinToService(cid, service)
     }
 
     const gatewayUrl = this.config.gateway_port
-      ? `http://localhost:${this.config.gateway_port}/get/${brigPath}`
+      ? 'http://localhost:' + this.config.gateway_port + '/get/' + encodeURIComponent(brigPath)
       : undefined
 
-    return {
-      cid,
-      size: stats.size,
-      gatewayUrl,
-    }
+    return { cid, size: stats.size, gatewayUrl }
   }
 
-  /**
-   * Retrieve an ISO from brig by path or CID.
-   */
   async get(brigPath: string, destPath: string): Promise<void> {
     if (!(await this.isAvailable())) {
       throw new Error('brig daemon not running')
     }
-
-    await this.exec(`brig cat "${brigPath}" > "${destPath}"`, { echo: this.verbose })
+    const result = await this.exec(
+      'brig cat ' + shellQuote(brigPath) + ' > ' + shellQuote(path.resolve(destPath)),
+      { echo: this.verbose }
+    )
+    if (result.code !== 0) {
+      throw new Error(result.error || 'Brig failed to retrieve the requested object')
+    }
   }
 
-  /**
-   * List all published ISOs.
-   */
   async list(): Promise<string[]> {
     const result = await this.exec('brig ls /isos/', { capture: true })
     if (result.code !== 0) return []
     return result.data.split('\n').filter(Boolean)
   }
 
-  /**
-   * Start the brig HTTP gateway for browser-based downloads.
-   */
   async startGateway(): Promise<string> {
     const port = this.config.gateway_port
-    await this.exec(`brig gateway start --port ${port}`, { echo: this.verbose })
-    return `http://localhost:${port}`
+    const result = await this.exec('brig gateway start --port ' + port, { echo: this.verbose })
+    if (result.code !== 0) {
+      throw new Error(result.error || 'Brig gateway failed to start')
+    }
+    return 'http://localhost:' + port
   }
 
-  /**
-   * Get version history for a published ISO.
-   */
   async history(brigPath: string): Promise<string[]> {
-    const result = await this.exec(`brig history "${brigPath}"`, { capture: true })
+    const result = await this.exec('brig history ' + shellQuote(brigPath), { capture: true })
     if (result.code !== 0) return []
     return result.data.split('\n').filter(Boolean)
   }
 
-  /**
-   * Pin a CID to an external pinning service.
-   */
   private async pinToService(cid: string, service: string): Promise<void> {
     if (!cid) return
 
     switch (service.toLowerCase()) {
-      case 'pinata':
-        // Requires PINATA_API_KEY and PINATA_SECRET_KEY env vars
-        await this.exec(
-          `curl -fsSL -X POST "https://api.pinata.cloud/pinning/pinByHash" ` +
-          `-H "pinata_api_key: $PINATA_API_KEY" ` +
-          `-H "pinata_secret_api_key: $PINATA_SECRET_KEY" ` +
-          `-H "Content-Type: application/json" ` +
-          `-d '{"hashToPin": "${cid}"}'`,
+      case 'pinata': {
+        const payload = shellQuote(JSON.stringify({ hashToPin: cid }))
+        const result = await this.exec(
+          'curl -fsSL -X POST https://api.pinata.cloud/pinning/pinByHash ' +
+          "-H 'pinata_api_key: $PINATA_API_KEY' " +
+          "-H 'pinata_secret_api_key: $PINATA_SECRET_KEY' " +
+          "-H 'Content-Type: application/json' " +
+          '-d ' + payload,
           { echo: this.verbose }
         )
-        break
-      default:
-        if (this.verbose) {
-          console.log(`Unknown pin service: ${service}`)
+        if (result.code !== 0) {
+          throw new Error(result.error || 'Pinata pin request failed')
         }
+        break
+      }
+      default:
+        throw new Error('Unsupported IPFS pin service: ' + service)
     }
   }
 }
