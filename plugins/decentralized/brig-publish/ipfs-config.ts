@@ -60,7 +60,7 @@ export function parseIpfsConfig(raw: string): IIpfsConfig {
     : 'brig'
   const pinServices = Array.isArray(values.pin_services) &&
     values.pin_services.every((item): item is string =>
-      typeof item === 'string' && item.trim().length > 0 && !/[\\r\\n\\0]/.test(item)
+      typeof item === 'string' && item.trim().length > 0 && !/[\r\n\0]/.test(item)
     )
     ? values.pin_services
     : []
@@ -70,7 +70,7 @@ export function parseIpfsConfig(raw: string): IIpfsConfig {
     backend,
     auto_publish: values.auto_publish === true,
     encrypt: values.encrypt !== false,
-    brig_remote: typeof values.brig_remote === 'string' && !/[\\r\\n\\0]/.test(values.brig_remote)
+    brig_remote: typeof values.brig_remote === 'string' && !/[\r\n\0]/.test(values.brig_remote)
       ? values.brig_remote
       : '',
     pin_services: pinServices,
