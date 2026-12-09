@@ -114,9 +114,9 @@ describe('BrigPublisher', () => {
 
       const stage = mock.getCommands().find(command => command.includes('brig stage')) || ''
       const quotedPath = "'" + isoPath.replace(/'/g, "'\\''") + "'"
-      expect(stage).to.equal(
-        'brig stage ' + quotedPath + " '/isos/unsafe'; touch pwned; '.iso'"
-      )
+      const filename = "unsafe'; touch pwned; '.iso"
+      const quotedBrigPath = "'/isos/" + filename.replace(/'/g, "'\\''") + "'"
+      expect(stage).to.equal('brig stage ' + quotedPath + ' ' + quotedBrigPath)
     })
     it('should stage, commit, and return result when brig is available', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
