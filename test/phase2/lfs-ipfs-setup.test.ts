@@ -106,6 +106,24 @@ describe('LfsIpfsSetup', () => {
       expect(mock.wasCalled('lfs.customtransfer.ipfs.concurrent')).to.be.true
     })
 
+    it('should quote repository paths containing shell metacharacters', async () => {
+      const unsafeDir = path.join(tempDir, "unsafe'; touch /tmp/pwned; '")
+      fs.mkdirSync(unsafeDir, { recursive: true })
+      const mock = createMockExec(new Map<string | RegExp, any>([
+        ['command -v git-lfs-ipfs', { code: 0, data: '/usr/bin/git-lfs-ipfs' }],
+        ['ipfs id', { code: 0, data: '{}' }],
+        [/git.*config/, { code: 0, data: '' }],
+      ]))
+      const setup = new LfsIpfsSetup(mock.exec)
+
+      await setup.configure(unsafeDir)
+
+      const command = mock.getCommands().find(item => item.includes('lfs.standalonetransferagent')) || ''
+      const quotedDir = "'" + path.resolve(unsafeDir).replace(/'/g, "'\\''") + "'"
+      expect(command).to.equal(
+        'git -C ' + quotedDir + ' config lfs.standalonetransferagent ipfs'
+      )
+    })
     it('should create .lfsconfig if it does not exist', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
         ['command -v git-lfs-ipfs', { code: 0, data: '/usr/bin/git-lfs-ipfs' }],
@@ -124,6 +142,22 @@ describe('LfsIpfsSetup', () => {
     })
   })
 
+  describe('verify()', () => {
+    it('should verify configured transfer-agent settings without modifying the repository', async () => {
+      const mock = createMockExec(new Map<string | RegExp, any>([
+        ['command -v git-lfs-ipfs', { code: 0, data: '/usr/bin/git-lfs-ipfs' }],
+        ['ipfs id', { code: 0, data: '{}' }],
+        ['config --get lfs.standalonetransferagent', { code: 0, data: 'ipfs' }],
+        ['config --get lfs.customtransfer.ipfs.path', { code: 0, data: 'git-lfs-ipfs' }],
+        ['config --get lfs.customtransfer.ipfs.concurrent', { code: 0, data: 'true' }],
+      ]))
+      const setup = new LfsIpfsSetup(mock.exec)
+
+      expect(await setup.verify(tempDir)).to.be.true
+      expect(fs.existsSync(path.join(tempDir, '.lfs-ipfs-test'))).to.be.false
+      expect(mock.getCommands().some(command => command.includes(' commit ') || command.includes(' push '))).to.be.false
+    })
+  })
   describe('configureGlobal()', () => {
     it('should set global git config', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([

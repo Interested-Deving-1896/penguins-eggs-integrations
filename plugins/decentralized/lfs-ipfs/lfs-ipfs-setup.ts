@@ -1,15 +1,19 @@
 /**
  * plugins/decentralized/lfs-ipfs/lfs-ipfs-setup.ts
- * Configures git-lfs-ipfs (sameer/git-lfs-ipfs) as the LFS transfer agent.
+ * Configures git-lfs-ipfs as a repository-scoped LFS transfer agent.
  *
- * When configured, `git lfs push` stores ISO blobs on IPFS instead of
- * a central server. `git lfs pull` retrieves them from IPFS.
+ * verify() is deliberately read-only: it checks configuration and daemon
+ * availability without committing test files or pushing test objects.
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
 
 type ExecFn = (cmd: string, opts?: { capture?: boolean; echo?: boolean }) => Promise<{ code: number; data: string; error?: string }>
+
+function shellQuote(value: string): string {
+  return "'" + value.replace(/'/g, "'\\''") + "'"
+}
 
 export class LfsIpfsSetup {
   private exec: ExecFn
@@ -20,28 +24,26 @@ export class LfsIpfsSetup {
     this.verbose = verbose
   }
 
-  /**
-   * Check if git-lfs-ipfs binary is available.
-   */
+  private async run(command: string, message: string): Promise<void> {
+    const result = await this.exec(command, { echo: this.verbose })
+    if (result.code !== 0) {
+      throw new Error(result.error || message)
+    }
+  }
+
   async isInstalled(): Promise<boolean> {
     const result = await this.exec('command -v git-lfs-ipfs', { capture: true })
     return result.code === 0
   }
 
-  /**
-   * Check if IPFS daemon is running.
-   */
   async isIpfsRunning(): Promise<boolean> {
     const result = await this.exec('ipfs id', { capture: true })
     return result.code === 0
   }
 
   /**
-   * Configure git-lfs-ipfs as the transfer agent for a repository.
-   *
-   * Sets up .gitconfig and .lfsconfig so that:
-   * - `git lfs push` stores objects on IPFS
-   * - `git lfs pull` retrieves objects from IPFS
+   * Configure the custom transfer agent for one repository.
+   * This explicitly modifies that repository's local Git configuration.
    */
   async configure(repoDir: string): Promise<void> {
     if (!(await this.isInstalled())) {
@@ -55,91 +57,95 @@ export class LfsIpfsSetup {
       throw new Error('IPFS daemon not running. Start with: ipfs daemon')
     }
 
-    // Configure the custom transfer agent
-    await this.exec(
-      `git -C "${repoDir}" config lfs.standalonetransferagent ipfs`,
-      { echo: this.verbose }
+    const resolvedRepoDir = path.resolve(repoDir)
+    await this.run(
+      'git -C ' + shellQuote(resolvedRepoDir) + ' config lfs.standalonetransferagent ipfs',
+      'Failed to configure the Git LFS standalone transfer agent'
     )
-    await this.exec(
-      `git -C "${repoDir}" config lfs.customtransfer.ipfs.path git-lfs-ipfs`,
-      { echo: this.verbose }
+    await this.run(
+      'git -C ' + shellQuote(resolvedRepoDir) + ' config lfs.customtransfer.ipfs.path git-lfs-ipfs',
+      'Failed to configure the git-lfs-ipfs executable'
     )
-    await this.exec(
-      `git -C "${repoDir}" config lfs.customtransfer.ipfs.concurrent true`,
-      { echo: this.verbose }
+    await this.run(
+      'git -C ' + shellQuote(resolvedRepoDir) + ' config lfs.customtransfer.ipfs.concurrent true',
+      'Failed to configure Git LFS transfer concurrency'
     )
 
-    // Create .lfsconfig if it doesn't exist
-    const lfsConfigPath = path.join(repoDir, '.lfsconfig')
+    const lfsConfigPath = path.join(resolvedRepoDir, '.lfsconfig')
     if (!fs.existsSync(lfsConfigPath)) {
       fs.writeFileSync(lfsConfigPath, [
         '[lfs]',
         '  standalonetransferagent = ipfs',
         '',
-      ].join('\n'))
+      ].join('\n'), { flag: 'wx' })
     }
 
     if (this.verbose) {
-      console.log(`Configured git-lfs-ipfs for ${repoDir}`)
+      console.log('Configured git-lfs-ipfs for ' + resolvedRepoDir)
     }
   }
 
   /**
-   * Configure globally (for all repos).
+   * Configure the current user's global Git settings.
+   * This is intentionally a separate explicit operation from configure().
    */
   async configureGlobal(): Promise<void> {
     if (!(await this.isInstalled())) {
       throw new Error('git-lfs-ipfs not found')
     }
 
-    await this.exec(
+    await this.run(
       'git config --global lfs.standalonetransferagent ipfs',
-      { echo: this.verbose }
+      'Failed to configure the global Git LFS transfer agent'
     )
-    await this.exec(
+    await this.run(
       'git config --global lfs.customtransfer.ipfs.path git-lfs-ipfs',
-      { echo: this.verbose }
+      'Failed to configure the global git-lfs-ipfs executable'
     )
-    await this.exec(
+    await this.run(
       'git config --global lfs.customtransfer.ipfs.concurrent true',
-      { echo: this.verbose }
+      'Failed to configure global Git LFS transfer concurrency'
     )
   }
 
   /**
-   * Remove git-lfs-ipfs configuration from a repository.
+   * Remove repository-scoped git-lfs-ipfs configuration.
    */
   async unconfigure(repoDir: string): Promise<void> {
-    await this.exec(
-      `git -C "${repoDir}" config --unset lfs.standalonetransferagent`,
-      { echo: this.verbose }
-    )
-    await this.exec(
-      `git -C "${repoDir}" config --remove-section lfs.customtransfer.ipfs`,
-      { echo: this.verbose }
-    )
+    const resolvedRepoDir = path.resolve(repoDir)
+    const commands = [
+      'git -C ' + shellQuote(resolvedRepoDir) + ' config --unset lfs.standalonetransferagent',
+      'git -C ' + shellQuote(resolvedRepoDir) + ' config --remove-section lfs.customtransfer.ipfs',
+    ]
+    for (const command of commands) {
+      const result = await this.exec(command, { echo: this.verbose })
+      // Missing keys/sections are already in the desired unconfigured state.
+      if (result.code !== 0 && !/not found|no such section|no such key/i.test(result.error || result.data)) {
+        throw new Error(result.error || 'Failed to remove Git LFS IPFS configuration')
+      }
+    }
   }
 
   /**
-   * Verify the setup works by doing a test push/pull cycle.
+   * Read-only readiness check. Does not create files, commit, push, or mutate
+   * the repository. A successful result verifies settings and daemon presence,
+   * not an end-to-end transfer to a remote.
    */
   async verify(repoDir: string): Promise<boolean> {
-    // Create a small test file
-    const testFile = path.join(repoDir, '.lfs-ipfs-test')
-    fs.writeFileSync(testFile, `test-${Date.now()}`)
-
-    try {
-      await this.exec(`git -C "${repoDir}" lfs track ".lfs-ipfs-test"`, { echo: this.verbose })
-      await this.exec(`git -C "${repoDir}" add .lfs-ipfs-test .gitattributes`, { echo: this.verbose })
-      await this.exec(`git -C "${repoDir}" commit -m "lfs-ipfs: verify setup"`, { echo: this.verbose })
-
-      // Check that the file is tracked by LFS
-      const result = await this.exec(`git -C "${repoDir}" lfs ls-files`, { capture: true })
-      return result.data.includes('.lfs-ipfs-test')
-    } finally {
-      // Cleanup
-      fs.rmSync(testFile, { force: true })
-      await this.exec(`git -C "${repoDir}" lfs untrack ".lfs-ipfs-test"`, { capture: true })
+    if (!(await this.isInstalled()) || !(await this.isIpfsRunning())) {
+      return false
     }
+
+    const resolvedRepoDir = path.resolve(repoDir)
+    const prefix = 'git -C ' + shellQuote(resolvedRepoDir) + ' config --get '
+    const checks = await Promise.all([
+      this.exec(prefix + 'lfs.standalonetransferagent', { capture: true }),
+      this.exec(prefix + 'lfs.customtransfer.ipfs.path', { capture: true }),
+      this.exec(prefix + 'lfs.customtransfer.ipfs.concurrent', { capture: true }),
+    ])
+
+    return checks[0].code === 0 && checks[0].data.trim() === 'ipfs' &&
+      checks[1].code === 0 && checks[1].data.trim() === 'git-lfs-ipfs' &&
+      checks[2].code === 0 && checks[2].data.trim() === 'true'
   }
 }
