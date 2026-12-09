@@ -4,38 +4,19 @@
  */
 
 import { expect } from 'chai'
-import fs from 'node:fs'
-import path from 'node:path'
 import yaml from 'js-yaml'
 
-import { createTempDir, cleanTempDir } from '../helpers/mock-fs.js'
+import { parseLfsConfig } from '../../plugins/distribution/lfs-tracker/lfs-config.js'
 
 describe('LFS Config Logic', () => {
-  let tempDir: string
-
-  beforeEach(() => {
-    tempDir = createTempDir('lfs-config-test-')
-  })
-
-  afterEach(() => {
-    cleanTempDir(tempDir)
-  })
-
-  it('should have correct default values', () => {
-    const defaults = {
-      enabled: false,
-      remote: 'origin',
-      server: '',
-      auto_push: true,
-      track_patterns: ['*.iso', '*.img'],
-    }
+  it('should return safe defaults for empty configuration', () => {
+    const defaults = parseLfsConfig('')
 
     expect(defaults.enabled).to.be.false
     expect(defaults.remote).to.equal('origin')
-    expect(defaults.auto_push).to.be.true
-    expect(defaults.track_patterns).to.have.lengthOf(2)
-    expect(defaults.track_patterns).to.include('*.iso')
-    expect(defaults.track_patterns).to.include('*.img')
+    expect(defaults.server).to.equal('')
+    expect(defaults.auto_push).to.be.false
+    expect(defaults.track_patterns).to.deep.equal(['*.iso', '*.img'])
   })
 
   it('should serialize config to YAML correctly', () => {
@@ -56,7 +37,7 @@ describe('LFS Config Logic', () => {
     expect(content).to.include('auto_push: false')
   })
 
-  it('should deserialize YAML config correctly', () => {
+  it('should deserialize valid boolean and string configuration', () => {
     const yamlContent = `
 lfs:
   enabled: true
@@ -68,13 +49,38 @@ lfs:
     - "*.img"
     - "*.squashfs"
 `
-    const parsed = yaml.load(yamlContent) as any
-    expect(parsed.lfs.enabled).to.be.true
-    expect(parsed.lfs.remote).to.equal('production')
-    expect(parsed.lfs.track_patterns).to.have.lengthOf(3)
+    const parsed = parseLfsConfig(yamlContent)
+    expect(parsed.enabled).to.be.true
+    expect(parsed.remote).to.equal('production')
+    expect(parsed.server).to.equal('https://lfs.prod.com')
+    expect(parsed.auto_push).to.be.true
+    expect(parsed.track_patterns).to.have.lengthOf(3)
   })
 
-  it('should round-trip config through YAML', () => {
+  it('should fail closed on truthy strings and invalid field types', () => {
+    const parsed = parseLfsConfig(`
+lfs:
+  enabled: "true"
+  auto_push: "false"
+  remote:
+    name: production
+  server: 42
+  track_patterns: "*.iso"
+`)
+
+    expect(parsed.enabled).to.be.false
+    expect(parsed.auto_push).to.be.false
+    expect(parsed.remote).to.equal('origin')
+    expect(parsed.server).to.equal('')
+    expect(parsed.track_patterns).to.deep.equal(['*.iso', '*.img'])
+  })
+
+  it('should reject control characters in tracking patterns', () => {
+    const parsed = parseLfsConfig('lfs:\n  enabled: true\n  track_patterns:\n    - "*.iso\\n; touch /tmp/pwned"\n')
+    expect(parsed.track_patterns).to.deep.equal(['*.iso', '*.img'])
+  })
+
+  it('should round-trip valid config through YAML', () => {
     const original = {
       lfs: {
         enabled: true,
@@ -86,17 +92,23 @@ lfs:
     }
 
     const serialized = yaml.dump(original)
-    const deserialized = yaml.load(serialized) as any
+    const deserialized = parseLfsConfig(serialized)
 
-    expect(deserialized.lfs.enabled).to.equal(original.lfs.enabled)
-    expect(deserialized.lfs.remote).to.equal(original.lfs.remote)
-    expect(deserialized.lfs.server).to.equal(original.lfs.server)
-    expect(deserialized.lfs.track_patterns).to.deep.equal(original.lfs.track_patterns)
+    expect(deserialized.enabled).to.equal(original.lfs.enabled)
+    expect(deserialized.remote).to.equal(original.lfs.remote)
+    expect(deserialized.server).to.equal(original.lfs.server)
+    expect(deserialized.auto_push).to.equal(original.lfs.auto_push)
+    expect(deserialized.track_patterns).to.deep.equal(original.lfs.track_patterns)
   })
 
   it('should handle missing lfs key gracefully', () => {
-    const parsed = yaml.load('other_key: value') as any
-    const config = parsed?.lfs || null
-    expect(config).to.be.null
+    const parsed = parseLfsConfig('other_key: value')
+    expect(parsed).to.deep.equal({
+      enabled: false,
+      remote: 'origin',
+      server: '',
+      auto_push: false,
+      track_patterns: ['*.iso', '*.img'],
+    })
   })
 })
