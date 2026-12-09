@@ -35,7 +35,12 @@ function defaultLfsConfig(): ILfsConfig {
  * "false" to enable tracking or network publication.
  */
 export function parseLfsConfig(raw: string): ILfsConfig {
-  const parsed = yaml.load(raw)
+  let parsed: unknown
+  try {
+    parsed = yaml.load(raw)
+  } catch {
+    return defaultLfsConfig()
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return defaultLfsConfig()
   }
