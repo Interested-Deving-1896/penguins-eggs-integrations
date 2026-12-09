@@ -147,6 +147,9 @@ export class BrigPublisher {
 
   async startGateway(): Promise<string> {
     const port = this.config.gateway_port
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('Invalid Brig gateway port')
+    }
     const result = await this.exec('brig gateway start --port ' + port, { echo: this.verbose })
     if (result.code !== 0) {
       throw new Error(result.error || 'Brig gateway failed to start')
@@ -168,8 +171,8 @@ export class BrigPublisher {
         const payload = shellQuote(JSON.stringify({ hashToPin: cid }))
         const result = await this.exec(
           'curl -fsSL -X POST https://api.pinata.cloud/pinning/pinByHash ' +
-          "-H 'pinata_api_key: $PINATA_API_KEY' " +
-          "-H 'pinata_secret_api_key: $PINATA_SECRET_KEY' " +
+          '-H "pinata_api_key: $PINATA_API_KEY" ' +
+          '-H "pinata_secret_api_key: $PINATA_SECRET_KEY" ' +
           "-H 'Content-Type: application/json' " +
           '-d ' + payload,
           { echo: this.verbose }
