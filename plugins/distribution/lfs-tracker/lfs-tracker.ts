@@ -22,6 +22,12 @@ interface ExecResult {
 
 type ExecFn = (cmd: string, opts?: { capture?: boolean; echo?: boolean }) => Promise<ExecResult>
 
+// The integration currently receives a shell-command executor rather than argv.
+// Quote every value originating from a path or configuration before interpolation.
+function shellQuote(value: string): string {
+  return "'" + value.replace(/'/g, "'\\''") + "'"
+}
+
 export class LfsTracker {
   private config: ILfsConfig
   private exec: ExecFn
@@ -47,20 +53,20 @@ export class LfsTracker {
    */
   async init(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) {
-      await this.exec(`git -C ${dir} init`, { echo: this.verbose })
+      await this.exec(`git -C ${shellQuote(dir)} init`, { echo: this.verbose })
     }
 
-    await this.exec(`git -C ${dir} lfs install`, { echo: this.verbose })
+    await this.exec(`git -C ${shellQuote(dir)} lfs install`, { echo: this.verbose })
 
     for (const pattern of this.config.track_patterns) {
-      await this.exec(`git -C ${dir} lfs track "${pattern}"`, { echo: this.verbose })
+      await this.exec(`git -C ${shellQuote(dir)} lfs track -- ${shellQuote(pattern)}`, { echo: this.verbose })
     }
 
     // Commit .gitattributes if it changed
-    await this.exec(`git -C ${dir} add .gitattributes`, { echo: this.verbose })
-    const status = await this.exec(`git -C ${dir} diff --cached --quiet .gitattributes`, { capture: true })
+    await this.exec(`git -C ${shellQuote(dir)} add -- .gitattributes`, { echo: this.verbose })
+    const status = await this.exec(`git -C ${shellQuote(dir)} diff --cached --quiet -- .gitattributes`, { capture: true })
     if (status.code !== 0) {
-      await this.exec(`git -C ${dir} commit -m "lfs: track ${this.config.track_patterns.join(', ')}"`, { echo: this.verbose })
+      await this.exec(`git -C ${shellQuote(dir)} commit -m ${shellQuote('lfs: track ' + this.config.track_patterns.join(', '))}`, { echo: this.verbose })
     }
   }
 
@@ -84,15 +90,15 @@ export class LfsTracker {
     await this.init(dir)
 
     // Stage and commit the ISO
-    await this.exec(`git -C ${dir} add "${filename}"`, { echo: this.verbose })
+    await this.exec(`git -C ${shellQuote(dir)} add -- ${shellQuote(filename)}`, { echo: this.verbose })
 
     const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ')
     const commitMsg = `eggs: ${filename} ${timestamp}`
-    await this.exec(`git -C ${dir} commit -m "${commitMsg}"`, { echo: this.verbose })
+    await this.exec(`git -C ${shellQuote(dir)} commit -m ${shellQuote(commitMsg)}`, { echo: this.verbose })
 
     let pushed = false
     if (this.config.auto_push && this.config.remote) {
-      const pushResult = await this.exec(`git -C ${dir} push ${this.config.remote}`, { echo: this.verbose })
+      const pushResult = await this.exec(`git -C ${shellQuote(dir)} push -- ${shellQuote(this.config.remote)}`, { echo: this.verbose })
       pushed = pushResult.code === 0
     }
 
@@ -104,14 +110,14 @@ export class LfsTracker {
    * Supports giftless, lfs-test-server, or any LFS-compatible server.
    */
   async configureServer(dir: string, serverUrl: string): Promise<void> {
-    await this.exec(`git -C ${dir} config lfs.url "${serverUrl}"`, { echo: this.verbose })
+    await this.exec(`git -C ${shellQuote(dir)} config lfs.url ${shellQuote(serverUrl)}`, { echo: this.verbose })
   }
 
   /**
    * List all LFS-tracked files in the repo.
    */
   async listTracked(dir: string): Promise<string[]> {
-    const result = await this.exec(`git -C ${dir} lfs ls-files --name-only`, { capture: true })
+    const result = await this.exec(`git -C ${shellQuote(dir)} lfs ls-files --name-only`, { capture: true })
     if (result.code !== 0) return []
     return result.data.split('\n').filter(Boolean)
   }
