@@ -39,7 +39,7 @@ describe('BtrfsSnapshot', () => {
 
     it('should check specific mountpoint', async () => {
       const mock = createMockExec(new Map([
-        [/stat -f -c %T "\/home"/, { code: 0, data: 'btrfs' }],
+        [/stat -f -c %T '\\/home'/, { code: 0, data: 'btrfs' }],
       ]))
       const snap = new BtrfsSnapshot(mock.exec)
 
@@ -107,6 +107,18 @@ describe('BtrfsSnapshot', () => {
       expect(meta.timestamp).to.be.a('string')
     })
 
+    it('should reject snapshot names containing path traversal before running commands', async () => {
+      const mock = createMockExec(COMMON_RESPONSES.btrfsRoot)
+      const snap = new BtrfsSnapshot(mock.exec, false, `${tempDir}/snapshots`)
+
+      try {
+        await snap.create('../outside')
+        expect.fail('Should have rejected the snapshot name')
+      } catch (err: any) {
+        expect(err.message).to.include('Invalid snapshot name')
+      }
+      expect(mock.getCommands()).to.deep.equal([])
+    })
     it('should include timestamp in snapshot name', async () => {
       const mock = createMockExec(COMMON_RESPONSES.btrfsRoot)
       const snap = new BtrfsSnapshot(mock.exec, false, `${tempDir}/snapshots`)
@@ -191,6 +203,39 @@ describe('BtrfsSnapshot', () => {
       }
     })
 
+    it('should reject traversal names before deleting anything', async () => {
+      const snapshotDir = `${tempDir}/snapshots`
+      fs.mkdirSync(snapshotDir, { recursive: true })
+      const mock = createMockExec()
+      const snap = new BtrfsSnapshot(mock.exec, false, snapshotDir)
+
+      try {
+        await snap.delete('../outside')
+        expect.fail('Should have rejected the snapshot name')
+      } catch (err: any) {
+        expect(err.message).to.include('Invalid snapshot name')
+      }
+      expect(mock.getCommands()).to.deep.equal([])
+    })
+
+    it('should reject symlinked snapshots outside the snapshot directory', async () => {
+      const snapshotDir = `${tempDir}/snapshots`
+      const outsideDir = `${tempDir}/outside`
+      fs.mkdirSync(snapshotDir, { recursive: true })
+      fs.mkdirSync(outsideDir, { recursive: true })
+      fs.symlinkSync(outsideDir, path.join(snapshotDir, 'outside-link'))
+
+      const mock = createMockExec()
+      const snap = new BtrfsSnapshot(mock.exec, false, snapshotDir)
+
+      try {
+        await snap.delete('outside-link')
+        expect.fail('Should have rejected the symlink')
+      } catch (err: any) {
+        expect(err.message).to.include('real directory')
+      }
+      expect(mock.getCommands()).to.deep.equal([])
+    })
     it('should call btrfs subvolume delete and remove metadata', async () => {
       const snapshotDir = `${tempDir}/snapshots`
       const snapshotPath = `${snapshotDir}/test-snap`
