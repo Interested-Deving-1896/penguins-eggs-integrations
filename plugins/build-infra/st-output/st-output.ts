@@ -129,7 +129,7 @@ export class StOutput {
     for (const file of [kernel, initramfs, rootfs]) {
       if (!fs.statSync(file).isFile()) throw new Error(`Artifact is not a regular file: ${file}`)
     }
-    if (/[\\r\\n\\0]/.test(cmdline)) throw new Error('Kernel command line contains control characters')
+    if (/[\r\n\0]/.test(cmdline)) throw new Error('Kernel command line contains control characters')
     return {
       version: 1, label, kernel: path.basename(kernel), initramfs: path.basename(initramfs),
       root: path.basename(rootfs), kernel_hash: this.hashFile(kernel),
