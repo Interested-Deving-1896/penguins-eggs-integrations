@@ -27,6 +27,11 @@ describe('StOutput', () => {
     it('should return true when stmgr is installed', async () => {
       const mock = createMockExec(new Map([
         ['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }],
+        [/stmgr sign/, (cmd: string) => {
+          const output = cmd.match(/-out '((?:[^']|'\\\\'')*)'/)?.[1]?.replace(/'\\\\''/g, "'")
+          if (output) fs.writeFileSync(output, 'signature')
+          return { code: 0, data: '' }
+        }],
       ]))
       const st = new StOutput(mock.exec)
 
@@ -36,6 +41,11 @@ describe('StOutput', () => {
     it('should return false when stmgr is not installed', async () => {
       const mock = createMockExec(new Map([
         ['command -v stmgr', { code: 1, data: '' }],
+        [/openssl pkeyutl -sign/, (cmd: string) => {
+          const output = cmd.match(/-out '((?:[^']|'\\\\'')*)'/)?.[1]?.replace(/'\\\\''/g, "'")
+          if (output) fs.writeFileSync(output, 'signature')
+          return { code: 0, data: '' }
+        }],
       ]))
       const st = new StOutput(mock.exec)
 
@@ -89,6 +99,17 @@ describe('StOutput', () => {
       expect(descriptor.timestamp).to.be.a('string')
     })
 
+
+    it('should reject unsafe labels and command-line control characters', () => {
+      const kernel = createFile(tempDir, 'vmlinuz', 'k')
+      const initramfs = createFile(tempDir, 'initramfs', 'i')
+      const rootfs = createFile(tempDir, 'rootfs', 'r')
+      const st = new StOutput(createMockExec().exec)
+
+      expect(() => st.generateDescriptor('../escape', kernel, initramfs, rootfs)).to.throw('Label')
+      expect(() => st.generateDescriptor('safe', kernel, initramfs, rootfs, 'quiet\\n; touch /tmp/pwned')).to.throw('control')
+    })
+
     it('should use custom cmdline when provided', () => {
       const kernel = createFile(tempDir, 'vmlinuz', 'k')
       const initramfs = createFile(tempDir, 'initramfs', 'i')
@@ -121,7 +142,20 @@ describe('StOutput', () => {
 
   describe('generateKey()', () => {
     it('should call openssl to generate Ed25519 key pair', async () => {
-      const mock = createMockExec()
+      const mock = createMockExec(new Map([
+        [/openssl genpkey/, (cmd: string) => {
+          const target = cmd.match(/-out '((?:[^']|'\\'' )*)'/)
+          // The mock writes to the exact quoted output path used by the adapter.
+          const output = cmd.match(/-out '((?:[^']|'\\\\'')*)'/)?.[1]?.replace(/'\\\\''/g, "'")
+          if (output) fs.writeFileSync(output, 'private-key')
+          return { code: 0, data: '' }
+        }],
+        [/openssl pkey -in/, (cmd: string) => {
+          const output = cmd.match(/-out '((?:[^']|'\\\\'')*)'/)?.[1]?.replace(/'\\\\''/g, "'")
+          if (output) fs.writeFileSync(output, 'public-key')
+          return { code: 0, data: '' }
+        }],
+      ]))
       const st = new StOutput(mock.exec)
 
       const keys = await st.generateKey(tempDir)
