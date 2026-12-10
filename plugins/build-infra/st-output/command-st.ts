@@ -9,7 +9,7 @@ import { Args, Command, Flags } from '@oclif/core'
 
 import Utils from '../../classes/utils.js'
 import { exec } from '../../lib/utils.js'
-import { StOutput } from '../../lib/integrations/st-output.js'
+import { StOutput, shellQuote } from './st-output.js'
 
 export default class St extends Command {
   static description = 'produce System Transparency compatible boot artifacts'
@@ -86,7 +86,7 @@ export default class St extends Command {
 
         const sigPath = `${args.path}.sig`
         const result = await exec(
-          `openssl pkeyutl -verify -pubin -inkey "${flags.pubkey}" -in "${args.path}" -sigfile "${sigPath}"`,
+          `openssl pkeyutl -verify -pubin -inkey ${shellQuote(flags.pubkey)} -in ${shellQuote(args.path)} -sigfile ${shellQuote(sigPath)}`,
           { capture: true }
         )
 
