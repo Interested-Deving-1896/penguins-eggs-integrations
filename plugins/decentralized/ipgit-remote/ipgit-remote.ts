@@ -46,10 +46,10 @@ export class IpgitRemote {
     let parsed: URL
     try { parsed = new URL(value) } catch { throw new Error('Invalid ipgit server URL') }
     if (!['http:', 'https:', 'ipfs:'].includes(parsed.protocol) || parsed.username || parsed.password ||
-        /[\\r\\n\\0]/.test(value)) {
+        /[\r\n\0]/.test(value)) {
       throw new Error('ipgit server URL must use http, https, or ipfs without embedded credentials')
     }
-    return value.replace(/\\/+$/, '')
+    return value.replace(/\/+$/, '')
   }
 
   async isInstalled(): Promise<boolean> {
