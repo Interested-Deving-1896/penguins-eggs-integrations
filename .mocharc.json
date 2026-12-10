@@ -2,13 +2,12 @@
   "watch-extensions": [
     "ts"
   ],
-  "recursive": true,
+  "recursive": false,
   "reporter": "spec",
   "timeout": 30000,
-  "spec": "test/**/*.test.ts",
+  "spec": "test/runner.mjs",
   "node-option": [
     "loader=ts-node/esm",
-    "experimental-specifier-resolution=node",
-    "no-experimental-require-module"
+    "experimental-specifier-resolution=node"
   ]
 }
