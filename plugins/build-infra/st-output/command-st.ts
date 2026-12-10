@@ -9,7 +9,7 @@ import { Args, Command, Flags } from '@oclif/core'
 
 import Utils from '../../classes/utils.js'
 import { exec } from '../../lib/utils.js'
-import { StOutput, shellQuote } from '../../lib/integrations/st-output.js'
+import { StOutput, shellQuote } from './st-output.js'
 
 export default class St extends Command {
   static description = 'produce System Transparency compatible boot artifacts'
