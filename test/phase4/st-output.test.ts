@@ -5,7 +5,7 @@ import { expect } from 'chai'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { createMockExec } from '../helpers/mock-exec.js'
+import { createMockExec, type ExecResponse } from '../helpers/mock-exec.js'
 import { createTempDir, cleanTempDir, createFile } from '../helpers/mock-fs.js'
 import { StOutput } from '../../plugins/build-infra/st-output/st-output.js'
 
@@ -20,8 +20,8 @@ describe('StOutput', () => {
   afterEach(() => { cleanTempDir(tempDir) })
 
   it('detects stmgr availability', async () => {
-    const yes = createMockExec(new Map([['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }]]))
-    const no = createMockExec(new Map([['command -v stmgr', { code: 1, data: '' }]]))
+    const yes = createMockExec(new Map<string | RegExp, ExecResponse>([['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }]]))
+    const no = createMockExec(new Map<string | RegExp, ExecResponse>([['command -v stmgr', { code: 1, data: '' }]]))
     expect(await new StOutput(yes.exec).isAvailable()).to.equal(true)
     expect(await new StOutput(no.exec).isAvailable()).to.equal(false)
   })
@@ -57,7 +57,7 @@ describe('StOutput', () => {
   })
 
   it('creates keys with restrictive permissions and checks command results', async () => {
-    const mock = createMockExec(new Map([
+    const mock = createMockExec(new Map<string | RegExp, ExecResponse>([
       [/openssl genpkey/, (cmd: string) => { writeCommandOutput(cmd, 'private'); return { code: 0, data: '' } }],
       [/openssl pkey -in/, (cmd: string) => { writeCommandOutput(cmd, 'public'); return { code: 0, data: '' } }],
     ]))
@@ -67,7 +67,7 @@ describe('StOutput', () => {
   })
 
   it('rejects key generation when OpenSSL fails', async () => {
-    const mock = createMockExec(new Map([[/openssl genpkey/, { code: 1, data: '', error: 'failed' }]]))
+    const mock = createMockExec(new Map<string | RegExp, ExecResponse>([[/openssl genpkey/, { code: 1, data: '', error: 'failed' }]]))
     try {
       await new StOutput(mock.exec).generateKey(tempDir)
       expect.fail('expected key generation to fail')
@@ -79,7 +79,7 @@ describe('StOutput', () => {
   it('quotes signing paths and requires a generated signature', async () => {
     const descriptorPath = createFile(tempDir, 'descriptor with spaces.json', '{}')
     const keyPath = createFile(tempDir, 'private key.pem', 'key')
-    const mock = createMockExec(new Map([
+    const mock = createMockExec(new Map<string | RegExp, ExecResponse>([
       ['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }],
       [/stmgr sign/, (cmd: string) => { writeCommandOutput(cmd, 'signature'); return { code: 0, data: '' } }],
     ]))
@@ -91,7 +91,7 @@ describe('StOutput', () => {
   it('fails closed when signing command fails', async () => {
     const descriptorPath = createFile(tempDir, 'descriptor.json', '{}')
     const keyPath = createFile(tempDir, 'key.pem', 'key')
-    const mock = createMockExec(new Map([
+    const mock = createMockExec(new Map<string | RegExp, ExecResponse>([
       ['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }],
       [/stmgr sign/, { code: 1, data: '', error: 'signing denied' }],
     ]))
