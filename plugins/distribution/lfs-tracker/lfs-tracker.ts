@@ -60,7 +60,7 @@ export class LfsTracker {
     assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} add -- .gitattributes`, { echo: this.verbose }), 'stage .gitattributes')
     const status = await this.exec(`git -C ${shellQuote(absoluteDir)} diff --cached --quiet -- .gitattributes`, { capture: true })
     if (status.code === 1) {
-      assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} commit -m ${shellQuote('lfs: track ' + this.config.track_patterns.join(', '))}`, { echo: this.verbose }), 'commit LFS attributes')
+      assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} commit --only -m ${shellQuote('lfs: track ' + this.config.track_patterns.join(', '))} -- .gitattributes`, { echo: this.verbose }), 'commit LFS attributes')
     } else if (status.code !== 0) {
       assertSuccess(status, 'inspect staged LFS attributes')
     }
@@ -84,7 +84,7 @@ export class LfsTracker {
     if (status.code === 0) return { committed: false, pushed: false }
     if (status.code !== 1) assertSuccess(status, 'inspect staged ISO')
     const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ')
-    assertSuccess(await this.exec(`git -C ${shellQuote(dir)} commit -m ${shellQuote(`eggs: ${filename} ${timestamp}`)}`, { echo: this.verbose }), 'commit ISO')
+    assertSuccess(await this.exec(`git -C ${shellQuote(dir)} commit --only -m ${shellQuote(`eggs: ${filename} ${timestamp}`)} -- ${shellQuote(filename)}`, { echo: this.verbose }), 'commit ISO')
     let pushed = false
     if (this.config.auto_push) {
       assertRemote(this.config.remote)
