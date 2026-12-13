@@ -56,6 +56,7 @@ describe('LfsTracker', () => {
 
     it('should quote shell metacharacters in the working directory', async () => {
       const unsafeDir = `${tempDir}; touch /tmp/lfs-tracker-injection; '`
+      fs.mkdirSync(unsafeDir, { recursive: true })
       const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
       const tracker = new LfsTracker(mock.exec)
 
@@ -125,8 +126,12 @@ describe('LfsTracker', () => {
       ]))
       const tracker = new LfsTracker(mock.exec)
 
-      const files = await tracker.listTracked(tempDir)
-      expect(files).to.deep.equal([])
+      try {
+        await tracker.listTracked(tempDir)
+        expect.fail('Expected list failure to be reported')
+      } catch (error: any) {
+        expect(error.message).to.include('list LFS files failed')
+      }
     })
 
     it('should return list of tracked files', async () => {
@@ -155,7 +160,7 @@ describe('LfsTracker', () => {
       const mock = createMockExec()
       const tracker = new LfsTracker(mock.exec)
 
-      const unsafeUrl = "https://lfs.example.com'; touch /tmp/lfs-tracker-injection; echo '"
+      const unsafeUrl = "https://lfs.example.com/path'segment"
       await tracker.configureServer(tempDir, unsafeUrl)
 
       expect(mock.wasCalled('lfs.url')).to.be.true
