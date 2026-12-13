@@ -226,3 +226,49 @@ describe('Gogs Registry', () => {
     expect(content).to.include('GoogleCloudStorage')
   })
 })
+
+
+describe('OpengistSharing security guards', () => {
+  let tempDir: string
+  beforeEach(() => { tempDir = createTempDir('gist-security-') })
+  afterEach(() => { cleanTempDir(tempDir) })
+
+  it('rejects non-HTTP(S) server URLs', () => {
+    const mock = createMockExec()
+    expect(() => new OpengistSharing(mock.exec, { serverUrl: 'file:///tmp/gist' })).to.throw('HTTP(S)')
+    expect(mock.getCommands()).to.have.lengthOf(0)
+  })
+
+  it('rejects a symlink inside a shared wardrobe', async () => {
+    const wardrobe = createMockWardrobe(tempDir)
+    const costumeDir = path.join(wardrobe, 'costumes', 'colibri')
+    const target = path.join(tempDir, 'outside.txt')
+    fs.writeFileSync(target, 'outside')
+    fs.symlinkSync(target, path.join(costumeDir, 'linked.txt'))
+    const mock = createMockExec()
+    const sharing = new OpengistSharing(mock.exec, { serverUrl: 'https://gist.example.com' })
+    try {
+      await sharing.share(costumeDir)
+      expect.fail('Expected symlink rejection')
+    } catch (error: any) {
+      expect(error.message).to.include('Symbolic links')
+    }
+    expect(mock.getCommands()).to.have.lengthOf(0)
+  })
+
+  it('refuses to overwrite an existing import destination', async () => {
+    const destDir = path.join(tempDir, 'existing')
+    fs.mkdirSync(destDir)
+    fs.writeFileSync(path.join(destDir, 'keep.txt'), 'keep')
+    const mock = createMockExec()
+    const sharing = new OpengistSharing(mock.exec, { serverUrl: 'https://gist.example.com' })
+    try {
+      await sharing.import('https://gist.example.com/abc123', destDir)
+      expect.fail('Expected overwrite protection')
+    } catch (error: any) {
+      expect(error.message).to.include('already exists')
+    }
+    expect(fs.readFileSync(path.join(destDir, 'keep.txt'), 'utf8')).to.equal('keep')
+    expect(mock.getCommands()).to.have.lengthOf(0)
+  })
+})
