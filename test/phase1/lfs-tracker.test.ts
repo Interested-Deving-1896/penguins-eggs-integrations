@@ -214,6 +214,7 @@ describe('LfsTracker security guards', () => {
     fs.symlinkSync(realIso, linkIso)
     const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
     const tracker = new LfsTracker(mock.exec)
+    ;(tracker as any).config = { enabled: true, remote: 'origin', auto_push: false, track_patterns: ['*.iso', '*.img'] }
     try {
       await tracker.track(linkIso)
       expect.fail('Expected symlink rejection')
