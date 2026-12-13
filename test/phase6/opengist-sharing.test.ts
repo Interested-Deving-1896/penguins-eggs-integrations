@@ -34,7 +34,7 @@ describe('OpengistSharing', () => {
         await sharing.share('/nonexistent/path')
         expect.fail('Should have thrown')
       } catch (err: any) {
-        expect(err.message).to.include('not found')
+        expect(err.message).to.include('existing directory')
       }
     })
 
@@ -170,8 +170,12 @@ describe('OpengistSharing', () => {
         { serverUrl: 'https://gist.example.com' }
       )
 
-      const gists = await sharing.list()
-      expect(gists).to.deep.equal([])
+      try {
+        await sharing.list()
+        expect.fail('Expected API failure to be reported')
+      } catch (error: any) {
+        expect(error.message).to.include('Opengist request failed')
+      }
     })
   })
 
