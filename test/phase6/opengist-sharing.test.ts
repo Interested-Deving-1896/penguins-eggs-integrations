@@ -116,9 +116,9 @@ describe('OpengistSharing', () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
         ['git clone', (cmd: string) => {
           // Simulate git clone by creating files in the tmp dir
-          const match = cmd.match(/"([^"]+)"\s+"([^"]+)"/)
+          const match = cmd.match(/git clone -- '[^']+' '([^']+)'/)
           if (match) {
-            const cloneDir = match[2]
+            const cloneDir = match[1]
             fs.mkdirSync(cloneDir, { recursive: true })
             fs.writeFileSync(path.join(cloneDir, 'index_yml'), 'name: test\n')
             fs.writeFileSync(path.join(cloneDir, 'config_sh'), '#!/bin/bash\n')
