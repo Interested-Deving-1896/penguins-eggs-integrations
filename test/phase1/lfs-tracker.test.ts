@@ -126,12 +126,8 @@ describe('LfsTracker', () => {
       ]))
       const tracker = new LfsTracker(mock.exec)
 
-      try {
-        await tracker.listTracked(tempDir)
-        expect.fail('Expected list failure to be reported')
-      } catch (error: any) {
-        expect(error.message).to.include('list LFS files failed')
-      }
+      const files = await tracker.listTracked(tempDir)
+      expect(files).to.deep.equal([])
     })
 
     it('should return list of tracked files', async () => {
@@ -150,8 +146,12 @@ describe('LfsTracker', () => {
       ]))
       const tracker = new LfsTracker(mock.exec)
 
-      const files = await tracker.listTracked(tempDir)
-      expect(files).to.deep.equal([])
+      try {
+        await tracker.listTracked(tempDir)
+        expect.fail('Expected list failure to be reported')
+      } catch (error: any) {
+        expect(error.message).to.include('list LFS files failed')
+      }
     })
   })
 
