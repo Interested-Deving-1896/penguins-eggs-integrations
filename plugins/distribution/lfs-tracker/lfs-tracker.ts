@@ -1,31 +1,32 @@
 /**
- * plugins/distribution/lfs-tracker/lfs-tracker.ts
  * Tracks produced ISOs in a git-lfs enabled repository.
- *
- * After `eggs produce`, this module:
- * 1. Initializes git-lfs in the snapshot directory if needed
- * 2. Tracks ISO/IMG patterns via git-lfs
- * 3. Commits the ISO pointer file
- * 4. Optionally pushes to a remote (giftless, lfs-test-server, or any LFS endpoint)
+ * Local tracking is allowed when enabled; network pushes remain opt-in.
  */
-
 import fs from 'node:fs'
 import path from 'node:path'
-
 import { ILfsConfig, loadLfsConfig } from './lfs-config.js'
 
-interface ExecResult {
-  code: number
-  data: string
-  error?: string
-}
-
+interface ExecResult { code: number; data: string; error?: string }
 type ExecFn = (cmd: string, opts?: { capture?: boolean; echo?: boolean }) => Promise<ExecResult>
 
-// The integration currently receives a shell-command executor rather than argv.
-// Quote every value originating from a path or configuration before interpolation.
 function shellQuote(value: string): string {
   return "'" + value.replace(/'/g, "'\\''") + "'"
+}
+function assertSuccess(result: ExecResult, operation: string): void {
+  if (result.code !== 0) throw new Error(`${operation} failed (exit ${result.code}): ${result.error || result.data}`)
+}
+function assertRemote(remote: string): void {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(remote) || remote.startsWith('-')) {
+    throw new Error('Invalid Git remote name')
+  }
+}
+function assertHttpUrl(value: string): void {
+  let url: URL
+  try { url = new URL(value) } catch { throw new Error('Invalid LFS server URL') }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.search || url.hash || /[\r\n\0]/.test(value)) {
+    throw new Error('LFS server URL must be an HTTP(S) URL without credentials, query, or fragment')
+  }
 }
 
 export class LfsTracker {
@@ -39,86 +40,68 @@ export class LfsTracker {
     this.verbose = verbose
   }
 
-  /**
-   * Check if git-lfs is installed on the system.
-   */
   async isAvailable(): Promise<boolean> {
-    const result = await this.exec('command -v git-lfs', { capture: true })
-    return result.code === 0
+    return (await this.exec('command -v git-lfs', { capture: true })).code === 0
   }
 
-  /**
-   * Initialize git-lfs in the given directory.
-   * Creates a git repo if one doesn't exist.
-   */
   async init(dir: string): Promise<void> {
-    if (!fs.existsSync(path.join(dir, '.git'))) {
-      await this.exec(`git -C ${shellQuote(dir)} init`, { echo: this.verbose })
+    const absoluteDir = path.resolve(dir)
+    if (!fs.existsSync(absoluteDir) || !fs.statSync(absoluteDir).isDirectory()) {
+      throw new Error('LFS repository directory must exist and be a directory')
     }
-
-    await this.exec(`git -C ${shellQuote(dir)} lfs install`, { echo: this.verbose })
-
+    if (!fs.existsSync(path.join(absoluteDir, '.git'))) {
+      assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} init`, { echo: this.verbose }), 'git init')
+    }
+    assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} lfs install`, { echo: this.verbose }), 'git lfs install')
     for (const pattern of this.config.track_patterns) {
-      await this.exec(`git -C ${shellQuote(dir)} lfs track -- ${shellQuote(pattern)}`, { echo: this.verbose })
+      if (!pattern.trim() || /[\r\n\0]/.test(pattern)) throw new Error('Invalid LFS tracking pattern')
+      assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} lfs track -- ${shellQuote(pattern)}`, { echo: this.verbose }), 'git lfs track')
     }
-
-    // Commit .gitattributes if it changed
-    await this.exec(`git -C ${shellQuote(dir)} add -- .gitattributes`, { echo: this.verbose })
-    const status = await this.exec(`git -C ${shellQuote(dir)} diff --cached --quiet -- .gitattributes`, { capture: true })
-    if (status.code !== 0) {
-      await this.exec(`git -C ${shellQuote(dir)} commit -m ${shellQuote('lfs: track ' + this.config.track_patterns.join(', '))}`, { echo: this.verbose })
+    assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} add -- .gitattributes`, { echo: this.verbose }), 'stage .gitattributes')
+    const status = await this.exec(`git -C ${shellQuote(absoluteDir)} diff --cached --quiet -- .gitattributes`, { capture: true })
+    if (status.code === 1) {
+      assertSuccess(await this.exec(`git -C ${shellQuote(absoluteDir)} commit --only -m ${shellQuote('lfs: track ' + this.config.track_patterns.join(', '))} -- .gitattributes`, { echo: this.verbose }), 'commit LFS attributes')
+    } else if (status.code !== 0) {
+      assertSuccess(status, 'inspect staged LFS attributes')
     }
   }
 
-  /**
-   * Track a produced ISO file: stage, commit, and optionally push.
-   */
   async track(isoPath: string): Promise<{ cid?: string; committed: boolean; pushed: boolean }> {
-    if (!this.config.enabled) {
-      return { committed: false, pushed: false }
-    }
-
+    if (!this.config.enabled) return { committed: false, pushed: false }
     if (!(await this.isAvailable())) {
       console.warn('git-lfs not found. Install it: https://git-lfs.com')
       return { committed: false, pushed: false }
     }
-
-    const dir = path.dirname(isoPath)
-    const filename = path.basename(isoPath)
-
-    // Ensure LFS is initialized
+    const absolutePath = path.resolve(isoPath)
+    let stat: fs.Stats
+    try { stat = fs.lstatSync(absolutePath) } catch { throw new Error('ISO file does not exist') }
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('ISO path must be a regular, non-symlink file')
+    const dir = path.dirname(absolutePath)
+    const filename = path.basename(absolutePath)
     await this.init(dir)
-
-    // Stage and commit the ISO
-    await this.exec(`git -C ${shellQuote(dir)} add -- ${shellQuote(filename)}`, { echo: this.verbose })
-
+    assertSuccess(await this.exec(`git -C ${shellQuote(dir)} add -- ${shellQuote(filename)}`, { echo: this.verbose }), 'stage ISO')
+    const status = await this.exec(`git -C ${shellQuote(dir)} diff --cached --quiet -- ${shellQuote(filename)}`, { capture: true })
+    if (status.code === 0) return { committed: false, pushed: false }
+    if (status.code !== 1) assertSuccess(status, 'inspect staged ISO')
     const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ')
-    const commitMsg = `eggs: ${filename} ${timestamp}`
-    await this.exec(`git -C ${shellQuote(dir)} commit -m ${shellQuote(commitMsg)}`, { echo: this.verbose })
-
+    assertSuccess(await this.exec(`git -C ${shellQuote(dir)} commit --only -m ${shellQuote(`eggs: ${filename} ${timestamp}`)} -- ${shellQuote(filename)}`, { echo: this.verbose }), 'commit ISO')
     let pushed = false
-    if (this.config.auto_push && this.config.remote) {
-      const pushResult = await this.exec(`git -C ${shellQuote(dir)} push -- ${shellQuote(this.config.remote)}`, { echo: this.verbose })
-      pushed = pushResult.code === 0
+    if (this.config.auto_push) {
+      assertRemote(this.config.remote)
+      assertSuccess(await this.exec(`git -C ${shellQuote(dir)} push -- ${shellQuote(this.config.remote)}`, { echo: this.verbose }), 'push LFS commit')
+      pushed = true
     }
-
     return { committed: true, pushed }
   }
 
-  /**
-   * Configure a remote LFS server endpoint.
-   * Supports giftless, lfs-test-server, or any LFS-compatible server.
-   */
   async configureServer(dir: string, serverUrl: string): Promise<void> {
-    await this.exec(`git -C ${shellQuote(dir)} config lfs.url ${shellQuote(serverUrl)}`, { echo: this.verbose })
+    assertHttpUrl(serverUrl)
+    assertSuccess(await this.exec(`git -C ${shellQuote(path.resolve(dir))} config lfs.url ${shellQuote(serverUrl)}`, { echo: this.verbose }), 'configure LFS server')
   }
 
-  /**
-   * List all LFS-tracked files in the repo.
-   */
   async listTracked(dir: string): Promise<string[]> {
-    const result = await this.exec(`git -C ${shellQuote(dir)} lfs ls-files --name-only`, { capture: true })
-    if (result.code !== 0) return []
+    const result = await this.exec(`git -C ${shellQuote(path.resolve(dir))} lfs ls-files --name-only`, { capture: true })
+    assertSuccess(result, 'list LFS files')
     return result.data.split('\n').filter(Boolean)
   }
 }
