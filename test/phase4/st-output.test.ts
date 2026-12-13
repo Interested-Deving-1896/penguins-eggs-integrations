@@ -91,7 +91,7 @@ describe('StOutput', () => {
   it('fails closed when signing command fails', async () => {
     const descriptorPath = createFile(tempDir, 'descriptor.json', '{}')
     const keyPath = createFile(tempDir, 'key.pem', 'key')
-    const mock = createMockExec(new Map([
+    const mock = createMockExec(new Map<string | RegExp, ExecResponse>([
       ['command -v stmgr', { code: 0, data: '/usr/bin/stmgr' }],
       [/stmgr sign/, { code: 1, data: '', error: 'signing denied' }],
     ]))
