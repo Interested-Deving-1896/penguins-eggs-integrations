@@ -71,3 +71,7 @@ export {
 // Packaging
 export { DirDownloader } from './packaging/index.js'
 export type { DirDownloadOptions } from './packaging/index.js'
+
+// GME adapter descriptor contract (metadata-only discovery)
+export { validateGmeAdapterDescriptor } from './gme-adapter/index.js'
+export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity, GmeMigrationDirection, GmeCapabilityEquivalence, GmeSemanticLoss } from './gme-adapter/index.js'
