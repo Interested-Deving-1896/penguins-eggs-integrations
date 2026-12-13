@@ -1,0 +1,57 @@
+name: GME Contract CI
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "src/gme-adapter/**"
+      - "src/index.ts"
+      - "schemas/gme-adapter.schema.json"
+      - "test/phase6/gme-adapter-contract.test.ts"
+      - "test/validate.sh"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/gme-contract-ci.yml"
+  push:
+    branches: [feat/gme-adapter-contract]
+    paths:
+      - "src/gme-adapter/**"
+      - "src/index.ts"
+      - "schemas/gme-adapter.schema.json"
+      - "test/phase6/gme-adapter-contract.test.ts"
+      - "test/validate.sh"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/gme-contract-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gme-contract-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, tests, and structural validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript build
+        run: npm run build
+      - name: Full Mocha test suite
+        run: npm test
+      - name: Structural validation
+        run: npm run validate
+      - name: Validate GME descriptor schema JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('schemas/gme-adapter.schema.json', 'utf8'))"

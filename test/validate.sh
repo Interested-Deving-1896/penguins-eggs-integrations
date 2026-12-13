@@ -49,6 +49,9 @@ check "opengist-sharing.ts exists" "test -f $BASE/plugins/distribution/opengist-
 
 echo ""
 echo "📁 Test files:"
+check "phase6/gme-adapter-contract.test.ts exists" "test -f $BASE/test/phase6/gme-adapter-contract.test.ts"
+check "GME adapter schema exists" "test -f $BASE/schemas/gme-adapter.schema.json"
+check "GME adapter descriptor module exists" "test -f $BASE/src/gme-adapter/index.ts"
 check "mock-exec.ts exists" "test -f $BASE/test/helpers/mock-exec.ts"
 check "mock-fs.ts exists" "test -f $BASE/test/helpers/mock-fs.ts"
 check "phase1/lfs-tracker.test.ts exists" "test -f $BASE/test/phase1/lfs-tracker.test.ts"

@@ -33,6 +33,10 @@
     "./packaging": {
       "import": "./dist/src/packaging/index.js",
       "types": "./dist/src/packaging/index.d.ts"
+    },
+    "./gme-adapter": {
+      "import": "./dist/src/gme-adapter/index.js",
+      "types": "./dist/src/gme-adapter/index.d.ts"
     }
   },
   "bin": {
