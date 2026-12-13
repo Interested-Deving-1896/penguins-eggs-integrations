@@ -8,12 +8,13 @@ DEFAULT_REPO="https://github.com/Interested-Deving-1896/penguins-eggs.git"
 PUBLISH=0
 PIN=0
 REPO_URL="$DEFAULT_REPO"
+REPO_SET=0
 for arg in "$@"; do
   case "$arg" in
     --publish) PUBLISH=1 ;;
     --pin) PIN=1 ;;
     --*) echo "Unknown option: $arg" >&2; exit 2 ;;
-    *) if [ "$REPO_URL" != "$DEFAULT_REPO" ]; then echo "Only one repository URL may be supplied" >&2; exit 2; fi; REPO_URL="$arg" ;;
+    *) if [ "$REPO_SET" -eq 1 ]; then echo "Only one repository URL may be supplied" >&2; exit 2; fi; REPO_URL="$arg"; REPO_SET=1 ;;
   esac
 done
 if [ "$PIN" -eq 1 ] && [ "$PUBLISH" -ne 1 ]; then
