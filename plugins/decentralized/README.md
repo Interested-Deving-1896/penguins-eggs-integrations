@@ -23,7 +23,7 @@ on IPFS instead of a central server.
 
 ## ipfs-mirror
 
-Mirrors eggs source repo to IPFS on each release. CI-driven.
+Creates a temporary local Git mirror by default. IPFS publication is disabled on release events and is available only through an explicit manual workflow dispatch with `publish=true`; pinning additionally requires `pin=true`.
 
 ## ipgit-remote
 
