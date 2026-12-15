@@ -36,7 +36,7 @@ import { createMigrationPlan } from 'penguins-eggs-integrations/gme'
 
 ## Configuration
 
-See [the GME adapter schema](schemas/gme-adapter.schema.json) and [GME documentation](docs/GME.md).
+See the [rich GME adapter registration schema](schemas/gme-adapter.schema.json), the [compact planner-input schema](schemas/gme-planner-adapter.schema.json), and [GME documentation](docs/GME.md).
 
 ## CI
 
