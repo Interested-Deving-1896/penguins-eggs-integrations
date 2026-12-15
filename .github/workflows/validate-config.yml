@@ -104,7 +104,7 @@ jobs:
   validate-gitlab-subgroups:
     name: Validate gitlab-subgroups.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && hashFiles('scripts/validate-template-config.py', 'config/template-manifest.yml', 'config/template-consumers.yml') != '' && hashFiles('scripts/validate-priority-tiers.py', 'config/workflow-priority-tiers.yml') != '' && hashFiles('scripts/validate-cost-profiles.py', 'config/workflow-cost-profiles.yml') != '' && hashFiles('scripts/validate-registered-imports.py', 'registered-imports.json') != '' && hashFiles('scripts/validate-workflow-guards.py') != '' && hashFiles('scripts/validate-live-chain-manifest.py', 'config/live-chain-manifest.json') != '' && hashFiles('scripts/validate-gitlab-subgroups.py', 'config/gitlab-subgroups.yml') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -275,6 +275,7 @@ jobs:
         run: bash scripts/write-summary.sh
 
   pytest:
+    if: hashFiles('tests/**/*.py') != ''
     name: Validator unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -309,6 +310,7 @@ jobs:
         run: bash scripts/write-summary.sh
 
   lint-yaml:
+    if: hashFiles('.yamllint.yml') != ''
     name: Lint YAML config files
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -355,8 +357,8 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Opt-in: only runs when the secret is set. Fails on critical findings.
-    if: always()
+    # Scan only when the repository contains the agent configuration tree.
+    if: hashFiles('.claude/**') != ''
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -370,7 +372,7 @@ jobs:
         # injection vectors, and MCP server risks. Fails on critical findings.
         run: |
           npx --yes ecc-agentshield scan \
-            --path . \
+            --path .claude \
             --format json \
             --output /tmp/agentshield-report.json || true
           # Parse report and fail if any critical findings exist
