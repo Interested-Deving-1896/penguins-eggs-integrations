@@ -28,10 +28,11 @@ cd penguins-eggs-integrations
 
 ## Usage
 
-Import the shared planner from `penguins-eggs-integrations/gme`:
+Import the shared planner and, when registering adapter metadata, the rich descriptor validator:
 
 ```ts
 import { createMigrationPlan } from 'penguins-eggs-integrations/gme'
+import { validateGmeAdapterDescriptor } from 'penguins-eggs-integrations/gme-adapter'
 ```
 
 ## Configuration
