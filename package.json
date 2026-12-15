@@ -37,6 +37,10 @@
     "./gme": {
       "import": "./dist/src/gme/index.js",
       "types": "./dist/src/gme/index.d.ts"
+    },
+    "./gme-adapter": {
+      "import": "./dist/src/gme-adapter/index.js",
+      "types": "./dist/src/gme-adapter/index.d.ts"
     }
   },
   "bin": {
