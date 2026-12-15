@@ -72,7 +72,7 @@
     "test:phase4": "mocha 'test/phase4/**/*.test.ts'",
     "test:phase5": "mocha 'test/phase5/**/*.test.ts'",
     "test:phase6": "mocha 'test/phase6/**/*.test.ts'",
-    "test:gme": "mocha 'test/gme/**/*.test.ts'",
+    "test:gme": "mocha 'test/gme/**/*.test.ts' 'test/gme-adapter/**/*.test.ts'",
     "validate": "bash test/validate.sh",
     "prepare": "tsc",
     "prepublishOnly": "npm run build && npm test"

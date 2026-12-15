@@ -39,5 +39,5 @@ export type {
 } from './gme/index.js'
 
 // Rich declarative GME adapter registration contract (metadata-only).
-export { validateGmeAdapterDescriptor } from './gme-adapter/index.js'
-export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity, GmeMigrationDirection, GmeCapabilityEquivalence, GmeSemanticLoss } from './gme-adapter/index.js'
+export { validateGmeAdapterDescriptor, toGmePlannerDescriptor } from './gme-adapter/index.js'
+export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity, GmeMigrationDirection, GmeCapabilityEquivalence, GmeSemanticLoss, GmePlannerBridgeOptions, GmePlannerBridgeResult } from './gme-adapter/index.js'
