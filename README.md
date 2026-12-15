@@ -37,7 +37,7 @@ import { validateGmeAdapterDescriptor } from 'penguins-eggs-integrations/gme-ada
 
 ## Configuration
 
-See the [rich GME adapter registration schema](schemas/gme-adapter.schema.json), the [compact planner-input schema](schemas/gme-planner-adapter.schema.json), and [GME documentation](docs/GME.md).
+The registration validator checks declarative metadata only; it never imports or executes an adapter. See the [rich GME adapter registration schema](schemas/gme-adapter.schema.json), the [compact planner-input schema](schemas/gme-planner-adapter.schema.json), and [GME documentation](docs/GME.md).
 
 ## CI
 
