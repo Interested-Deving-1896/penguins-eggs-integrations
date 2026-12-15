@@ -74,6 +74,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       managed: ${{ steps.fsa.outputs.managed }}
+      validators_available: ${{ steps.fsa.outputs.validators_available }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -96,15 +97,22 @@ jobs:
           source scripts/includes/fsa-mode.sh
           if fsa_is_managed; then
             echo "managed=true" >> "$GITHUB_OUTPUT"
+            if git ls-tree -r --name-only HEAD | grep -qx "scripts/validate-gitlab-subgroups.py" && git ls-tree -r --name-only HEAD | grep -qx "config/gitlab-subgroups.yml"; then
+              echo "validators_available=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "validators_available=false" >> "$GITHUB_OUTPUT"
+              echo "FSA mode is enabled, but this repository does not contain the FSA validator suite; skipping FSA-only validators."
+            fi
           else
             echo "managed=false" >> "$GITHUB_OUTPUT"
+            echo "validators_available=false" >> "$GITHUB_OUTPUT"
             echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
           fi
 
   validate-gitlab-subgroups:
     name: Validate gitlab-subgroups.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true' && hashFiles('scripts/validate-template-config.py', 'config/template-manifest.yml', 'config/template-consumers.yml') != '' && hashFiles('scripts/validate-priority-tiers.py', 'config/workflow-priority-tiers.yml') != '' && hashFiles('scripts/validate-cost-profiles.py', 'config/workflow-cost-profiles.yml') != '' && hashFiles('scripts/validate-registered-imports.py', 'registered-imports.json') != '' && hashFiles('scripts/validate-workflow-guards.py') != '' && hashFiles('scripts/validate-live-chain-manifest.py', 'config/live-chain-manifest.json') != '' && hashFiles('scripts/validate-gitlab-subgroups.py', 'config/gitlab-subgroups.yml') != ''
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -130,7 +138,7 @@ jobs:
   validate-live-chain-manifest:
     name: Validate live-chain admission manifest
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -154,7 +162,7 @@ jobs:
   validate-workflow-guards:
     name: Validate workflow guards and GitLab CI refs
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -181,7 +189,7 @@ jobs:
   validate-registered-imports:
     name: Validate registered-imports.json
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -205,7 +213,7 @@ jobs:
   validate-cost-profiles:
     name: Validate workflow-cost-profiles.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -229,7 +237,7 @@ jobs:
   validate-priority-tiers:
     name: Validate workflow-priority-tiers.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -253,7 +261,7 @@ jobs:
   validate-template-config:
     name: Validate template-manifest.yml and template-consumers.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: needs.fsa-check.outputs.managed == 'true' && needs.fsa-check.outputs.validators_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -275,7 +283,6 @@ jobs:
         run: bash scripts/write-summary.sh
 
   pytest:
-    if: hashFiles('tests/**/*.py') != ''
     name: Validator unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -300,7 +307,12 @@ jobs:
         run: pip install pytest --quiet
 
       - name: Run tests
-        run: python3 -m pytest tests/ -v --tb=short
+        run: |
+          if [[ ! -d tests ]]; then
+            echo 'No Python tests/ directory in this repository; pytest suite is not applicable.'
+            exit 0
+          fi
+          python3 -m pytest tests/ -v --tb=short
 
       - name: Write summary
         if: always()
@@ -310,7 +322,6 @@ jobs:
         run: bash scripts/write-summary.sh
 
   lint-yaml:
-    if: hashFiles('.yamllint.yml') != ''
     name: Lint YAML config files
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -338,13 +349,15 @@ jobs:
         # yamllint is the Python reference linter (same rules as yamllint-ts in yaml-tooling_deving).
         # Rules are defined in .yamllint.yml at the repo root.
         run: |
-          yamllint -c .yamllint.yml \
-            config/gitlab-subgroups.yml \
-            config/workflow-cost-profiles.yml \
-            config/workflow-priority-tiers.yml \
-            config/workflow-sync.yml \
-            config/template-manifest.yml \
-            config/template-consumers.yml
+          if [[ ! -f .yamllint.yml ]]; then
+            echo 'No .yamllint.yml is defined in this repository; repository-specific YAML lint is not configured.'
+            exit 0
+          fi
+          files=(config/gitlab-subgroups.yml config/workflow-cost-profiles.yml config/workflow-priority-tiers.yml config/workflow-sync.yml config/template-manifest.yml config/template-consumers.yml)
+          existing=()
+          for file in "${files[@]}"; do [[ -f "$file" ]] && existing+=("$file"); done
+          if [[ ${#existing[@]} -eq 0 ]]; then echo 'No FSA YAML config files are present; nothing to lint.'; exit 0; fi
+          yamllint -c .yamllint.yml "${existing[@]}"
 
       - name: Write summary
         if: always()
@@ -358,7 +371,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Scan only when the repository contains the agent configuration tree.
-    if: hashFiles('.claude/**') != ''
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
