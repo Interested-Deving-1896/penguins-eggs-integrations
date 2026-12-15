@@ -13,7 +13,7 @@ This repository provides a reusable, generation-neutral GME planning library and
 
 ## Current implementation
 
-The src/gme module provides descriptor validation, read-only adapter discovery, deterministic capability-level plans, and explicit classifications: portable, adaptation-required, conditional, manual, and unsupported. The JSON schema is in schemas/gme-adapter.schema.json.
+The src/gme module provides compact planner-input validation, read-only adapter discovery, deterministic capability-level plans, and explicit classifications: portable, adaptation-required, conditional, manual, and unsupported. Its input schema is schemas/gme-planner-adapter.schema.json. The richer registration contract and metadata-only validator live in src/gme-adapter and schemas/gme-adapter.schema.json.
 
 The planner never imports an adapter entrypoint. executionAllowed is always false; a ready plan means ready for host review, not permission to run.
 
