@@ -30,3 +30,13 @@ Future execution support must be a separate host-controlled layer with least-pri
 ## Consumer integration
 
 Consumers should pin an immutable commit or release, validate descriptors against the published schema, pass immutable source and target revisions, and persist the complete plan/evidence with their migration record. Do not rely on a floating branch for reproducible migrations.
+
+## Registration-to-planner bridge
+
+`toGmePlannerDescriptor` converts a validated rich registration descriptor into the compact planner input. It is a deterministic, pure metadata transformation; it does not load the declared entrypoint or execute adapter code.
+
+The host must supply `adapterVersion` and `idempotent` explicitly because those facts are not represented by the rich registration contract. Missing values are rejected rather than inferred. Required dependencies are attached to each mapped capability; optional dependencies are not treated as blockers. Forward/backport directions map explicitly to legacy-to-modern/modern-to-legacy.
+
+Side effects map conservatively: privileged operations become `system-mutation`; repository/network/publication/signing/deployment effects become `external-write`; filesystem writes become `workspace-write`; an empty effect list becomes `read-only`. When multiple effects exist, the strongest classification wins. Any transformation with a semantic-loss value other than `none` downgrades non-unavailable capabilities to `partial` and emits a warning. Explicit-execution policy and incomplete rollback support also produce warnings.
+
+The bridge does not infer generation compatibility from version strings, map rollback into execution capability, or authorize migration. Planner output still has `executionAllowed: false`; the consuming host owns all authorization and execution decisions.
