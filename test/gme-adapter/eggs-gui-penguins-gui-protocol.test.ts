@@ -11,7 +11,7 @@ describe('eggs-gui to penguins-gui protocol inventory', () => {
     assert.deepEqual(validateGmeAdapterDescriptor(descriptor), { valid: true, errors: [] })
     const planner = toGmePlannerDescriptor(descriptor, { adapterVersion: '0.1.0', idempotent: true })
     assert.equal(planner.descriptor.sideEffects, 'read-only')
-    assert.equal(planner.descriptor.executionAllowed, false)
+    assert.equal(planner.descriptor.dryRun, true)
     assert.equal(planner.descriptor.capabilities.find(c => c.id === 'gui.artifact-result')?.semanticLevel, 'unavailable')
   })
 
