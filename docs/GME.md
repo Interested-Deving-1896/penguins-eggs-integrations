@@ -48,3 +48,16 @@ The initial oa-tools / penguins-eggs evidence inventory is registered at `schema
 These structures overlap only at distribution identity/family classification. They are not isomorphic: the oa-tools template selector has no direct target field, while the target's distroLike/family model is not fully represented in the source index. The descriptor therefore marks identity resolution `partial`, records the transformation as `conditional` semantic loss, and marks remaster execution-plan translation `unavailable`.
 
 The fixture tests parse both real configuration shapes and assert the mismatch rather than inventing a one-to-one mapping. This is an evidence-backed inventory and planning registration, not an executable adapter or a completed product migration. A future transformation needs an explicit reviewed mapping table, collision/alias policy, and source/target validation before it can be considered portable.
+
+
+## GUI generation protocol inventory
+
+The experimental registration at `schemas/adapters/eggs-gui-penguins-gui-protocol.json` records the observed interface gap between `Interested-Deving-1896/eggs-gui` and `Interested-Deving-1896/penguins-gui`.
+
+The inspected `eggs-gui` contract (`proto/eggs-gui.json`) exposes JSON-RPC 2.0 methods through a Unix-domain-socket daemon. Its output stream uses `stream.output` notifications carrying text lines and an optional stderr flag; the inspected notification shape has no run identifier or sequence number. The inspected `eggs.produce` result reports an exit code rather than a normalized artifact manifest.
+
+The inspected `penguins-gui` contract uses the versioned `penguins/v1` request/event/result model. Requests carry a request ID and tool/operation/options tuple. Progress events require run correlation, sequence, timestamp, tool version, operation, and state. Successful results require an artifact array with paths and optional size/SHA-256 evidence.
+
+The two contracts therefore share operational intent but are not wire-compatible. The inventory marks operation requests and progress as partial, and artifact results and configuration mutation as unavailable. A host-owned bridge would need explicit operation mappings, request/run correlation, event sequencing and state derivation, artifact discovery/provenance, validation, and a separately reviewed authorization design. In particular, eggs-gui configuration writes and privileged setup methods must not be mapped implicitly.
+
+This contribution is metadata-only: it does not implement a daemon client, invoke either GUI, translate commands, perform configuration writes, or grant execution authority. Its fixture and tests assert the observed incompatibilities so future work cannot accidentally claim protocol equivalence.
