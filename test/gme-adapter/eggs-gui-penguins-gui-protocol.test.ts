@@ -32,7 +32,7 @@ describe('eggs-gui to penguins-gui protocol inventory', () => {
 
   it('keeps artifact and privileged configuration mappings unavailable', () => {
     assert.equal(evidence.source.operationResult.artifactManifest, false)
-    assert.equal(descriptor.capabilities.find(c => c.id === 'gui.artifact-result')?.equivalence, 'unavailable')
+    assert.equal(descriptor.capabilities.find((c: { id: string; equivalence?: string }) => c.id === 'gui.artifact-result')?.equivalence, 'unavailable')
     assert.equal(descriptor.capabilities.find((c: { id: string; semanticLevel?: string }) => c.id === 'gui.configuration-mutation')?.equivalence, 'unavailable')
     assert.equal(descriptor.safety.execution, 'never')
     assert.deepEqual(descriptor.safety.sideEffects, [])
