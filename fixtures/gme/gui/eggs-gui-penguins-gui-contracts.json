@@ -1,0 +1,117 @@
+{
+  "evidenceVersion": "1.0.0",
+  "source": {
+    "repository": "Interested-Deving-1896/eggs-gui",
+    "ref": "master",
+    "contract": "proto/eggs-gui.json",
+    "transport": {
+      "protocol": "JSON-RPC 2.0",
+      "channel": "Unix domain socket",
+      "socketPath": "/tmp/eggs-gui.sock"
+    },
+    "observedMethods": [
+      "system.versions",
+      "system.checkDeps",
+      "eggs.produce",
+      "eggs.kill",
+      "config.read",
+      "config.write"
+    ],
+    "progress": {
+      "notificationMethod": "stream.output",
+      "fields": [
+        "line",
+        "isStderr"
+      ],
+      "sequenceNumber": false,
+      "runIdentifier": false
+    },
+    "operationResult": {
+      "fields": [
+        "exitCode"
+      ],
+      "artifactManifest": false
+    }
+  },
+  "target": {
+    "repository": "Interested-Deving-1896/penguins-gui",
+    "ref": "main",
+    "contractFiles": [
+      "protocol/request.schema.json",
+      "protocol/event.schema.json",
+      "protocol/result.schema.json"
+    ],
+    "transport": {
+      "protocol": "penguins/v1",
+      "messageModel": "request/event/result"
+    },
+    "request": {
+      "required": [
+        "protocol",
+        "request_id",
+        "tool",
+        "operation",
+        "options"
+      ],
+      "toolValues": [
+        "eggs",
+        "chef",
+        "krill"
+      ]
+    },
+    "event": {
+      "required": [
+        "request_id",
+        "run_id",
+        "sequence",
+        "timestamp",
+        "tool",
+        "tool_version",
+        "operation",
+        "state",
+        "message"
+      ],
+      "stateValues": [
+        "pending",
+        "running",
+        "waiting_for_input"
+      ]
+    },
+    "result": {
+      "required": [
+        "request_id",
+        "run_id",
+        "sequence",
+        "timestamp",
+        "tool",
+        "tool_version",
+        "operation",
+        "state",
+        "message",
+        "artifacts"
+      ],
+      "state": "succeeded",
+      "artifactFields": [
+        "kind",
+        "path",
+        "size_bytes",
+        "sha256"
+      ]
+    }
+  },
+  "comparison": {
+    "sharedIntent": [
+      "request Eggs operations",
+      "observe progress",
+      "report completion"
+    ],
+    "wireCompatible": false,
+    "knownGaps": [
+      "JSON-RPC method/params do not directly match penguins/v1 tool/operation/options",
+      "stream.output notifications do not supply run_id, sequence, timestamp, tool_version, operation or normalized state",
+      "eggs-gui command results expose exitCode but no required artifact manifest",
+      "configuration writes and setup methods need separate authorization and must not be implicitly mapped"
+    ],
+    "safeConclusion": "Metadata inventory only. A future host-owned bridge requires explicit method mapping, event correlation, artifact discovery/provenance, input validation, and authorization design."
+  }
+}
