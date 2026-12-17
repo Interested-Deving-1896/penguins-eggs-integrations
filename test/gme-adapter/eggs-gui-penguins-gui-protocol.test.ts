@@ -12,7 +12,7 @@ describe('eggs-gui to penguins-gui protocol inventory', () => {
     const planner = toGmePlannerDescriptor(descriptor, { adapterVersion: '0.1.0', idempotent: true })
     assert.equal(planner.descriptor.sideEffects, 'read-only')
     assert.equal(planner.descriptor.dryRun, true)
-    assert.equal(planner.descriptor.capabilities.find(c => c.id === 'gui.artifact-result')?.semanticLevel, 'unavailable')
+    assert.equal(planner.descriptor.capabilities.find((c: { id: string; semanticLevel?: string }) => c.id === 'gui.artifact-result')?.semanticLevel, 'unavailable')
   })
 
   it('records the distinct transport and request models', () => {
@@ -33,7 +33,7 @@ describe('eggs-gui to penguins-gui protocol inventory', () => {
   it('keeps artifact and privileged configuration mappings unavailable', () => {
     assert.equal(evidence.source.operationResult.artifactManifest, false)
     assert.equal(descriptor.capabilities.find(c => c.id === 'gui.artifact-result')?.equivalence, 'unavailable')
-    assert.equal(descriptor.capabilities.find(c => c.id === 'gui.configuration-mutation')?.equivalence, 'unavailable')
+    assert.equal(descriptor.capabilities.find((c: { id: string; semanticLevel?: string }) => c.id === 'gui.configuration-mutation')?.equivalence, 'unavailable')
     assert.equal(descriptor.safety.execution, 'never')
     assert.deepEqual(descriptor.safety.sideEffects, [])
   })
