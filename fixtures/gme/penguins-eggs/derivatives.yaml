@@ -1,0 +1,33 @@
+# Evidence fixture excerpt from penguins-eggs/conf/derivatives.yaml (all-features).
+- id: bookworm
+  distroLike: Debian
+  family: debian
+  ids:
+    - kali-rolling
+    - faye
+    - orion-belt
+    - ara
+- id: jammy
+  distroLike: Ubuntu
+  family: debian
+  ids:
+    - horus
+    - ulyana
+    - vanessa
+- id: noble
+  distroLike: Ubuntu
+  family: debian
+  ids:
+    - oracular
+    - plucky
+    - questing
+    - resolute
+    - wilma
+    - xia
+    - zara
+    - zena
+- id: rolling
+  distroLike: Arch
+  family: archlinux
+  ids:
+    - bluestarlinux

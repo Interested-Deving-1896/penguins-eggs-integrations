@@ -40,3 +40,11 @@ The host must supply `adapterVersion` and `idempotent` explicitly because those 
 Side effects map conservatively: privileged operations become `system-mutation`; repository/network/publication/signing/deployment effects become `external-write`; filesystem writes become `workspace-write`; an empty effect list becomes `read-only`. When multiple effects exist, the strongest classification wins. Any transformation with a semantic-loss value other than `none` downgrades non-unavailable capabilities to `partial` and emits a warning. Explicit-execution policy and incomplete rollback support also produce warnings.
 
 The bridge does not infer generation compatibility from version strings, map rollback into execution capability, or authorize migration. Planner output still has `executionAllowed: false`; the consuming host owns all authorization and execution decisions.
+
+## First product-source evidence: distribution inventory
+
+The initial oa-tools / penguins-eggs evidence inventory is registered at `schemas/adapters/oa-tools-penguins-eggs-distribution.json`. Its source fixture captures `oa-tools/coa/brain.d/index.yaml`, where distribution IDs and aliases select a family-specific `.bash.tmpl` profile. Its target fixture captures `penguins-eggs/conf/derivatives.yaml`, where derivative IDs map to `distroLike`, package `family`, and aliases.
+
+These structures overlap only at distribution identity/family classification. They are not isomorphic: the oa-tools template selector has no direct target field, while the target's distroLike/family model is not fully represented in the source index. The descriptor therefore marks identity resolution `partial`, records the transformation as `conditional` semantic loss, and marks remaster execution-plan translation `unavailable`.
+
+The fixture tests parse both real configuration shapes and assert the mismatch rather than inventing a one-to-one mapping. This is an evidence-backed inventory and planning registration, not an executable adapter or a completed product migration. A future transformation needs an explicit reviewed mapping table, collision/alias policy, and source/target validation before it can be considered portable.
