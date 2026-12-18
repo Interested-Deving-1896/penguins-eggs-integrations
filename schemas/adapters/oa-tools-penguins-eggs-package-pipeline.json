@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "oa-tools.penguins-eggs.package-pipeline-inventory",
+  "domain": "distribution-packaging",
+  "maturity": "experimental",
+  "owner": "Interested-Deving-1896",
+  "license": "MIT",
+  "sourceGenerations": ["oa-tools-main"],
+  "targetGenerations": ["penguins-eggs-all-features"],
+  "directions": ["forward"],
+  "capabilities": [
+    {
+      "id": "distribution.package-build",
+      "equivalence": "unavailable",
+      "notes": "The inspected oa-tools main tree has no dedicated package build workflow or packaging directory equivalent to the target's package matrix. Shared generic repository automation does not establish package-build parity."
+    },
+    {
+      "id": "distribution.repository-index",
+      "equivalence": "unavailable",
+      "notes": "The target reindex workflow performs remote-host operations and mutates package repository metadata; no corresponding source-generation indexing contract was found in the inspected oa-tools main tree."
+    },
+    {
+      "id": "distribution.package-signing",
+      "equivalence": "unavailable",
+      "notes": "The target build/index workflows consume GPG and repository-signing inputs. No matching package-signing contract was identified in the inspected source tree. Secret values are not included in this inventory."
+    }
+  ],
+  "compatibility": {
+    "coreApi": "gme-adapter@1.0.0",
+    "sourceSchema": "oa-tools/main repository tree and shared mirror scripts",
+    "targetSchema": "penguins-eggs/all-features package build and repository reindex workflows"
+  },
+  "dependencies": [],
+  "transformations": [
+    {
+      "id": "package-pipeline-contract",
+      "from": "oa-tools repository automation and mirror helpers",
+      "to": "penguins-eggs package build, signing, artifact upload, and remote repository reindex lifecycle",
+      "semanticLoss": "unknown",
+      "notes": "No executable mapping is proposed. The source tree lacks a corresponding package lifecycle contract, and the target reindex step has remote mutation and signing effects. Any future bridge requires a newly designed host-owned contract, explicit authorization, isolated build outputs, provenance, and separately governed publication."
+    }
+  ],
+  "safety": {
+    "discovery": "metadata-only",
+    "execution": "never",
+    "sideEffects": [],
+    "dryRun": true,
+    "rollback": "not-applicable"
+  },
+  "evidence": {
+    "tests": [
+      "test/gme-adapter/oa-tools-penguins-eggs-package-pipeline.test.ts"
+    ],
+    "fixtures": [
+      "fixtures/gme/packaging/oa-tools-penguins-eggs-package-pipeline.json"
+    ],
+    "documentation": [
+      "docs/GME.md"
+    ]
+  }
+}
