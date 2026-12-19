@@ -72,3 +72,14 @@ The target generation has a dedicated manual package-build workflow at `.github/
 The descriptor marks package build, repository indexing, and package signing unavailable in the inspected source generation. This is deliberately narrower than claiming that oa-tools has no package-related functionality anywhere: it records only the absence of a matching package lifecycle contract in the inspected `main` tree. Shared mirror scripts are separately recorded so they cannot be mistaken for build/index parity.
 
 This inventory is metadata-only. It does not invoke workflows, access signing secrets, build packages, connect to the repository host, rewrite package metadata, publish artifacts, or mutate either product repository. Any future implementation must define a host-owned build contract, artifact provenance and checksums, signing-key custody, repository layout, index validation, rollback/retention, and explicit authorization for publication and remote writes. The target reindex workflow's remote mutation must never be inferred as safe or automatically portable.
+
+
+## Produce artifact provenance inventory
+
+The experimental registration at `schemas/adapters/penguins-eggs-produce-artifact-contract.json` records the inspected `penguins-eggs/all-features/src/commands/produce.ts` command surface against the `penguins/v1` result contract. The command exposes ISO production plus optional recovery ISO derivation, SBOM/audit outputs, Incus/LXC export, and an explicit Incus remote-publication path. The flags and implementation are evidence of possible output paths, not proof that any particular output exists for a given invocation.
+
+The earlier eggs-gui protocol inventory found that its `eggs.produce` result reports an exit code, whereas the penguins-gui result schema requires an artifact array. An exit code cannot establish artifact identity, completeness, provenance, or integrity. The descriptor therefore marks ISO discovery and provenance partial, and remote publication unavailable. It does not claim a stable normalized artifact manifest exists in the inspected product command.
+
+A host-owned bridge must discover outputs after a run, correlate them to a run ID, classify artifact kinds, validate paths without following unsafe links, and compute size and SHA-256 evidence. It must define how partial outputs and failed runs are represented. Publication, signing, Incus/LXC export, and privileged remaster execution remain distinct operations requiring their own authorization; they must not be inferred from an artifact-result translation.
+
+This contribution is metadata-only. It does not invoke `eggs produce`, dispatch workflows, access secrets, build images, publish artifacts, or modify either product repository. The fixture is a source inspection record, not a runtime-generated artifact manifest.
