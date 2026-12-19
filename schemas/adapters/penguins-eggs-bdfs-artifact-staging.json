@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "penguins-eggs.bdfs-artifact-staging-boundary",
+  "domain": "artifact-storage",
+  "maturity": "experimental",
+  "owner": "Interested-Deving-1896",
+  "license": "MIT",
+  "sourceGenerations": ["penguins-eggs-artifact-output"],
+  "targetGenerations": ["bdfs-main"],
+  "directions": ["forward"],
+  "capabilities": [
+    {
+      "id": "artifact.workspace-staging",
+      "equivalence": "partial",
+      "notes": "BDFS documents managed workspaces created from a source path using btrfs, overlay, or dwarfs backends. This is a filesystem workspace lifecycle, not yet a verified generic artifact-ingestion API."
+    },
+    {
+      "id": "artifact.single-file-import",
+      "equivalence": "unavailable",
+      "notes": "The inspected BDFS CLI and devcontainer integration do not establish a safe generic single-file artifact import contract for ISO, SBOM, or audit outputs."
+    },
+    {
+      "id": "artifact.integrity-manifest",
+      "equivalence": "unavailable",
+      "notes": "The inspected workspace and DwarFS flows do not expose a normalized manifest binding the original artifact path, kind, size, and SHA-256 to a consumer run."
+    }
+  ],
+  "compatibility": {
+    "coreApi": "gme-adapter@1.0.0",
+    "sourceSchema": "penguins-eggs produce artifact outputs",
+    "targetSchema": "btrfs-dwarfs-framework bdfs dev workspace and devcontainer integration"
+  },
+  "dependencies": [],
+  "transformations": [
+    {
+      "id": "artifact-to-bdfs-workspace",
+      "from": "validated Penguins-Eggs artifact file or directory",
+      "to": "BDFS managed workspace and optional DwarFS archive",
+      "semanticLoss": "unknown",
+      "notes": "Before implementation, define a host-owned staging root, single-file versus directory semantics, destination naming/collision rules, symlink and path traversal handling, size limits, read-only source guarantees, cleanup/rollback, provenance, and SHA-256 verification. Do not invoke bdfs dev create/demote from metadata discovery."
+    }
+  ],
+  "safety": {
+    "discovery": "metadata-only",
+    "execution": "never",
+    "sideEffects": [],
+    "dryRun": true,
+    "rollback": "not-applicable"
+  },
+  "evidence": {
+    "tests": [
+      "test/gme-adapter/penguins-eggs-bdfs-artifact-staging.test.ts"
+    ],
+    "fixtures": [
+      "fixtures/gme/artifacts/bdfs-workspace-staging-contract.json"
+    ],
+    "documentation": [
+      "docs/GME.md"
+    ]
+  }
+}
