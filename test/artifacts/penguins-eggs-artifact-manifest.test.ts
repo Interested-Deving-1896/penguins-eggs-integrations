@@ -147,6 +147,7 @@ describe('Penguins-Eggs verified artifact manifest builder', () => {
       await assert.rejects(
         buildPenguinsEggsArtifactManifest({
           ...base,
+          maxArtifactBytes: 10,
           artifacts: [{ kind: 'other', path: file }, { kind: 'sbom', path: file }],
         }),
         /Duplicate artifact path/,
