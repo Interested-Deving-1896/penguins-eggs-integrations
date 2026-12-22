@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/penguins-eggs-runtime-output-inventory.schema.json",
+  "title": "Penguins-Eggs Runtime Output Inventory",
+  "description": "Source-backed description of runtime artifact output rules; not a runtime execution report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "outputs",
+    "effectfulOptions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "ref",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "const": "OpenOS-Project-Ecosystem-OOC/penguins-eggs"
+        },
+        "ref": {
+          "const": "all-features"
+        },
+        "commit": {
+          "const": "6c49bb6970e4c460be68e086d3618f6f9ec4499c"
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "status",
+          "pathRule",
+          "verification"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "iso",
+              "checksum",
+              "recovery-iso",
+              "sbom",
+              "attestation",
+              "incus-image",
+              "lxc-image",
+              "license-policy"
+            ]
+          },
+          "status": {
+            "enum": [
+              "always-after-success",
+              "conditional",
+              "expected-if-enabled",
+              "not-default-artifact"
+            ]
+          },
+          "pathRule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "effectfulOptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  }
+}\n
