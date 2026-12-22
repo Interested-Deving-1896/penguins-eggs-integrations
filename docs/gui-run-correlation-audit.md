@@ -10,7 +10,7 @@ execute either GUI, invoke Eggs, or claim that an artifact was produced.
 | Project | Repository / ref | Inspected source |
 |---|---|---|
 | Unified eggs-gui | [Interested-Deving-1896/eggs-gui](https://github.com/Interested-Deving-1896/eggs-gui), commit `9115d7a71be0c0b3ac62c5b80abd3edb10481cfa` | `ARCHITECTURE.md`, `proto/eggs-gui.json`, `daemon/internal/rpc/server.go`, `daemon/internal/eggs/executor.go`, `src/bridge/daemon-client.ts` |
-| Standalone penguins-gui | [pieroproietti/penguins-gui](https://github.com/pieroproietti/penguins-gui), `main` | `README.md`, `main.go`, `go.mod` |
+| Standalone penguins-gui | [pieroproietti/penguins-gui](https://github.com/pieroproietti/penguins-gui), commit `795f5b18ee5b6db919c79a249e0f164f253e59d9` | `README.md`, `main.go`, `go.mod` |
 
 ## Unified eggs-gui
 
