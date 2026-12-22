@@ -57,7 +57,7 @@ function isWithinRoot(root: string, candidate: string): boolean {
     !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
 }
 
-async function hashStableRegularFile(filePath: string): Promise<{ sizeBytes: number; sha256: string }> {
+async function hashStableRegularFile(filePath: string, maxArtifactBytes: number): Promise<{ sizeBytes: number; sha256: string }> {
   const handle = await open(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
   try {
     const before = await handle.stat()
@@ -66,6 +66,9 @@ async function hashStableRegularFile(filePath: string): Promise<{ sizeBytes: num
     }
     if (!Number.isSafeInteger(before.size) || before.size < 0) {
       throw new Error(`Artifact size is not safely representable: ${filePath}`)
+    }
+    if (before.size > maxArtifactBytes) {
+      throw new Error(`Artifact exceeds maxArtifactBytes: ${filePath}`)
     }
 
     const hash = createHash('sha256')
@@ -148,10 +151,7 @@ export async function buildPenguinsEggsArtifactManifest(
     }
     seen.add(canonicalPath)
 
-    const metadata = await hashStableRegularFile(canonicalPath)
-    if (metadata.sizeBytes > options.maxArtifactBytes) {
-      throw new Error(`Artifact exceeds maxArtifactBytes: ${canonicalPath}`)
-    }
+    const metadata = await hashStableRegularFile(canonicalPath, options.maxArtifactBytes)
 
     records.push({
       kind: artifact.kind,

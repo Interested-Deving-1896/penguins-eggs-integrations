@@ -64,6 +64,29 @@ describe('Penguins-Eggs verified artifact manifest builder', () => {
     })
   })
 
+  it('sorts records by canonical path independently of caller order', async () => {
+    await withTempDir(async root => {
+      const output = path.join(root, 'output')
+      await mkdir(output)
+      const zed = path.join(output, 'z.iso')
+      const alpha = path.join(output, 'a.json')
+      await writeFile(zed, 'z')
+      await writeFile(alpha, 'a')
+
+      const manifest = await buildPenguinsEggsArtifactManifest({
+        runId: 'host-run-sorted',
+        allowedRoots: [output],
+        artifacts: [
+          { kind: 'iso', path: zed },
+          { kind: 'other', path: alpha },
+        ],
+        maxArtifactBytes: 1024,
+      })
+
+      assert.deepEqual(manifest.artifacts.map(item => item.path), [alpha, zed])
+    })
+  })
+
   it('rejects symlink targets outside the explicitly allowed roots', async () => {
     await withTempDir(async root => {
       const allowed = path.join(root, 'allowed')
@@ -92,7 +115,9 @@ describe('Penguins-Eggs verified artifact manifest builder', () => {
       const output = path.join(root, 'output')
       await mkdir(output)
       const file = path.join(output, 'report.json')
+      const directory = path.join(output, 'folder')
       await writeFile(file, '12345')
+      await mkdir(directory)
       const base = {
         runId: 'host-run-invalid',
         allowedRoots: [output],
@@ -102,7 +127,7 @@ describe('Penguins-Eggs verified artifact manifest builder', () => {
       await assert.rejects(
         buildPenguinsEggsArtifactManifest({
           ...base,
-          artifacts: [{ kind: 'other', path: output }],
+          artifacts: [{ kind: 'other', path: directory }],
         }),
         /not a regular file/,
       )
