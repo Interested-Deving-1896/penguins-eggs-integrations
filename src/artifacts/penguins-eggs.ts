@@ -78,12 +78,15 @@ async function hashStableRegularFile(filePath: string, maxArtifactBytes: number)
     }
 
     const after = await handle.stat()
+    const pathAfter = await stat(filePath)
     if (
       before.size !== after.size ||
       before.mtimeMs !== after.mtimeMs ||
       before.ctimeMs !== after.ctimeMs ||
       before.ino !== after.ino ||
-      before.dev !== after.dev
+      before.dev !== after.dev ||
+      pathAfter.ino !== after.ino ||
+      pathAfter.dev !== after.dev
     ) {
       throw new Error(`Artifact changed while its digest was being calculated: ${filePath}`)
     }

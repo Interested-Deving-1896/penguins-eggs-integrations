@@ -62,4 +62,4 @@ jobs:
       - run: npm test
       - run: npm run validate
       - name: Validate GME descriptor schemas
-        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
+        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
