@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import type { PenguinsEggsArtifactManifest } from './penguins-eggs.js'
 
@@ -120,11 +121,6 @@ export function buildBdfsArtifactStagingPlan(
 }
 
 function createRunKey(runId: string): string {
-  // Small deterministic path key; the opaque run ID itself is never used as a path.
-  let hash = 2166136261
-  for (let index = 0; index < runId.length; index++) {
-    hash ^= runId.charCodeAt(index)
-    hash = Math.imul(hash, 16777619)
-  }
-  return (hash >>> 0).toString(16).padStart(8, '0')
+  // Hash the opaque run ID; never place user-controlled run IDs directly in paths.
+  return createHash('sha256').update(runId).digest('hex').slice(0, 16)
 }
