@@ -18,6 +18,7 @@
       "project": "penguins-gui",
       "repository": "pieroproietti/penguins-gui",
       "ref": "main",
+      "commit": "795f5b18ee5b6db919c79a249e0f164f253e59d9",
       "files": [
         "README.md",
         "main.go",
