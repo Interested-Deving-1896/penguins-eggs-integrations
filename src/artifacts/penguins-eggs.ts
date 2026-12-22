@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { constants as fsConstants, createReadStream } from 'node:fs'
-import { realpath, stat } from 'node:fs/promises'
+import { constants as fsConstants } from 'node:fs'
+import { open, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 export const PENGUINS_EGGS_ARTIFACT_KINDS = [
@@ -58,34 +58,37 @@ function isWithinRoot(root: string, candidate: string): boolean {
 }
 
 async function hashStableRegularFile(filePath: string): Promise<{ sizeBytes: number; sha256: string }> {
-  const before = await stat(filePath)
-  if (!before.isFile()) {
-    throw new Error(`Artifact is not a regular file: ${filePath}`)
-  }
-  if (!Number.isSafeInteger(before.size) || before.size < 0) {
-    throw new Error(`Artifact size is not safely representable: ${filePath}`)
-  }
+  const handle = await open(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
+  try {
+    const before = await handle.stat()
+    if (!before.isFile()) {
+      throw new Error(`Artifact is not a regular file: ${filePath}`)
+    }
+    if (!Number.isSafeInteger(before.size) || before.size < 0) {
+      throw new Error(`Artifact size is not safely representable: ${filePath}`)
+    }
 
-  const hash = createHash('sha256')
-  const stream = createReadStream(filePath, {
-    flags: fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW,
-  })
-  for await (const chunk of stream) {
-    hash.update(chunk)
-  }
+    const hash = createHash('sha256')
+    const stream = handle.createReadStream({ autoClose: false })
+    for await (const chunk of stream) {
+      hash.update(chunk)
+    }
 
-  const after = await stat(filePath)
-  if (
-    before.size !== after.size ||
-    before.mtimeMs !== after.mtimeMs ||
-    before.ctimeMs !== after.ctimeMs ||
-    before.ino !== after.ino ||
-    before.dev !== after.dev
-  ) {
-    throw new Error(`Artifact changed while its digest was being calculated: ${filePath}`)
-  }
+    const after = await handle.stat()
+    if (
+      before.size !== after.size ||
+      before.mtimeMs !== after.mtimeMs ||
+      before.ctimeMs !== after.ctimeMs ||
+      before.ino !== after.ino ||
+      before.dev !== after.dev
+    ) {
+      throw new Error(`Artifact changed while its digest was being calculated: ${filePath}`)
+    }
 
-  return { sizeBytes: after.size, sha256: hash.digest('hex') }
+    return { sizeBytes: after.size, sha256: hash.digest('hex') }
+  } finally {
+    await handle.close()
+  }
 }
 
 /**
