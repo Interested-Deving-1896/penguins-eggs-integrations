@@ -5,14 +5,20 @@
   "maturity": "experimental",
   "owner": "Interested-Deving-1896",
   "license": "MIT",
-  "sourceGenerations": ["penguins-eggs-artifact-output"],
-  "targetGenerations": ["bdfs-main"],
-  "directions": ["forward"],
+  "sourceGenerations": [
+    "penguins-eggs-artifact-output"
+  ],
+  "targetGenerations": [
+    "bdfs-main"
+  ],
+  "directions": [
+    "forward"
+  ],
   "capabilities": [
     {
       "id": "artifact.workspace-staging",
       "equivalence": "partial",
-      "notes": "BDFS documents managed workspaces created from a source path using btrfs, overlay, or dwarfs backends. This is a filesystem workspace lifecycle, not yet a verified generic artifact-ingestion API."
+      "notes": "BDFS documents managed workspaces created from a source path using btrfs, overlay, or dwarfs backends. This is a filesystem workspace lifecycle, not yet a verified generic artifact-ingestion API. The current inspected main branch also lacks workspace-name path-component validation; host callers must supply a validated name until the separate BDFS hardening change is merged."
     },
     {
       "id": "artifact.single-file-import",
@@ -37,7 +43,7 @@
       "from": "validated Penguins-Eggs artifact file or directory",
       "to": "BDFS managed workspace and optional DwarFS archive",
       "semanticLoss": "unknown",
-      "notes": "Before implementation, define a host-owned staging root, single-file versus directory semantics, destination naming/collision rules, symlink and path traversal handling, size limits, read-only source guarantees, cleanup/rollback, provenance, and SHA-256 verification. Do not invoke bdfs dev create/demote from metadata discovery."
+      "notes": "Before implementation, define a host-owned staging root, single-file versus directory semantics, destination naming/collision rules, symlink and path traversal handling, size limits, read-only source guarantees, cleanup/rollback, provenance, and SHA-256 verification. Do not invoke bdfs dev create/demote from metadata discovery. The current BDFS main source interpolates workspace names into state-directory paths without validation, so a host must enforce a strict single-component allowlist until that defect is fixed."
     }
   ],
   "safety": {

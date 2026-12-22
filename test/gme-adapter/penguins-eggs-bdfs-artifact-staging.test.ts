@@ -28,6 +28,12 @@ describe('Penguins-Eggs to BDFS artifact staging inventory', () => {
   it('keeps destructive and privileged workspace lifecycle operations outside metadata discovery', () => {
     assert.equal(evidence.source.workspaceCli.publishCanDeployOstree, true)
     assert.equal(evidence.source.workspaceLifecycle.overlayBackendUsesMountAndOverlayfs, true)
+    assert.equal(evidence.source.workspaceLifecycle.dwarfsBackendAcceptsDwarfsImageFile, true)
+    assert.equal(evidence.source.workspaceLifecycle.dwarfsBackendMountsImageReadOnly, true)
+    assert.equal(evidence.source.workspaceCli.workspaceNameSafety.validationInInspectedMain, 'not-present')
+    assert.equal(evidence.source.workspaceCli.workspaceNameSafety.createWritesMetadataBeforeBackendCreate, true)
+    assert.equal(evidence.source.workspaceCli.workspaceNameSafety.dropUsesRecursiveRemoval, true)
+    assert.equal(evidence.source.workspaceCli.workspaceNameSafety.untrustedNamesMayEscapeStateRoot, true)
     assert.equal(evidence.safety.workspaceCreated, false)
     assert.equal(evidence.safety.mountsPerformed, false)
     assert.equal(evidence.safety.demotionPerformed, false)

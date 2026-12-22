@@ -4,17 +4,55 @@
     "ref": "main",
     "workspaceCli": {
       "script": "scripts/bdfs-dev.sh",
-      "create": ["bdfs", "dev", "create", "--name", "NAME", "--source", "PATH", "--backend", "btrfs|overlay|dwarfs"],
-      "backends": ["btrfs", "overlay", "dwarfs"],
+      "create": [
+        "bdfs",
+        "dev",
+        "create",
+        "--name",
+        "NAME",
+        "--source",
+        "PATH",
+        "--backend",
+        "btrfs|overlay|dwarfs"
+      ],
+      "backends": [
+        "btrfs",
+        "overlay",
+        "dwarfs"
+      ],
       "stateDirectoryDefault": "/var/lib/bdfs/dev",
-      "demote": ["bdfs", "dev", "demote", "NAME", "--compression", "ALGO", "--keep"],
+      "demote": [
+        "bdfs",
+        "dev",
+        "demote",
+        "NAME",
+        "--compression",
+        "ALGO",
+        "--keep"
+      ],
       "demoteOutputPattern": "$BDFS_STATE_DIR/NAME/NAME.dwarfs",
       "dropCanDeleteWorkspace": true,
-      "publishCanDeployOstree": true
+      "publishCanDeployOstree": true,
+      "workspaceNameSafety": {
+        "validationInInspectedMain": "not-present",
+        "workspacePathPattern": "${BDFS_STATE_DIR}/NAME",
+        "metadataPathPattern": "${BDFS_STATE_DIR}/NAME/meta",
+        "createWritesMetadataBeforeBackendCreate": true,
+        "dropUsesRecursiveRemoval": true,
+        "untrustedNamesMayEscapeStateRoot": true,
+        "remediation": "host must generate or validate a single path-component name until workspace-name validation is merged"
+      }
     },
     "devcontainerIntegration": {
       "script": "integrations/devcontainer/bdfs-devcontainer.sh",
-      "operations": ["snapshot", "export", "import", "build", "up", "status"],
+      "operations": [
+        "snapshot",
+        "export",
+        "import",
+        "build",
+        "up",
+        "status"
+      ],
       "exportRequiresExplicitOutputPath": true,
       "exportUsesDwarfsArchive": true
     },
@@ -22,7 +60,11 @@
       "btrfsBackendRequiresBtrfsSource": true,
       "overlayBackendUsesMountAndOverlayfs": true,
       "dwarfsBackendMountsReadOnlyImageWithWritableUpper": true,
-      "demoteUsesMkdwarfs": true
+      "demoteUsesMkdwarfs": true,
+      "dwarfsBackendAcceptsDwarfsImageFile": true,
+      "dwarfsBackendMountsImageReadOnly": true,
+      "overlayBackendRequiresDirectorySource": true,
+      "btrfsBackendRequiresDirectorySource": true
     }
   },
   "consumer": {
@@ -39,7 +81,10 @@
       "bdfs dev create accepts a source path and creates a managed filesystem workspace; it is not a documented generic single-file artifact import API.",
       "bdfs dev demote creates a DwarFS image from a workspace and may drop the workspace unless --keep is supplied.",
       "The devcontainer integration provides container-oriented export/import helpers, not a verified Penguins-Eggs ISO ingestion contract.",
-      "Workspace operations can mount filesystems, create/delete subvolumes or directories, and may publish/deploy through optional OSTree commands. These operations require a separately authorized host."
+      "Workspace operations can mount filesystems, create/delete subvolumes or directories, and may publish/deploy through optional OSTree commands. These operations require a separately authorized host.",
+      "The DwarFS backend accepts a DwarFS image file or a directory containing one and mounts it read-only with a writable upper layer; it does not accept an ISO as a generic artifact file.",
+      "The BTRFS and overlay backends require directory sources; overlay creates mounts and a writable upper layer.",
+      "The inspected main branch does not validate workspace names before interpolating them into BDFS_STATE_DIR paths. The create path writes metadata before backend setup, and drop recursively removes the workspace directory; callers must constrain names until the proposed hardening is merged."
     ]
   },
   "safety": {
