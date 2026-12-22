@@ -41,6 +41,10 @@
     "./gme-adapter": {
       "import": "./dist/src/gme-adapter/index.js",
       "types": "./dist/src/gme-adapter/index.d.ts"
+    },
+    "./artifacts": {
+      "import": "./dist/src/artifacts/index.js",
+      "types": "./dist/src/artifacts/index.d.ts"
     }
   },
   "bin": {
