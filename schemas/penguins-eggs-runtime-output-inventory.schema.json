@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/schemas/penguins-eggs-runtime-output-inventory.schema.json",
   "title": "Penguins-Eggs Runtime Output Inventory",
   "description": "Source-backed description of runtime artifact output rules; not a runtime execution report.",
   "type": "object",
@@ -89,4 +88,4 @@
       "uniqueItems": true
     }
   }
-}\n
+}
