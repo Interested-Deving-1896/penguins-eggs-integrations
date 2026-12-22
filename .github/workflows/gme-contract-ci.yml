@@ -2,7 +2,7 @@ name: GME Contract CI
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, integration/verified-artifact-manifest-builder]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -10,18 +10,21 @@ on:
       - "src/index.ts"
       - "schemas/gme-*.schema.json"
       - "schemas/penguins-eggs-artifact-manifest.schema.json"
+      - "schemas/penguins-eggs-runtime-output-inventory.schema.json"
+      - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "test/gme/**"
       - "test/artifacts/**"
       - "test/phase6/gme-adapter-contract.test.ts"
       - "test/validate.sh"
       - "docs/GME*.md"
       - "docs/artifact-manifest.md"
+      - "docs/runtime-artifact-discovery.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -29,12 +32,15 @@ on:
       - "src/index.ts"
       - "schemas/gme-*.schema.json"
       - "schemas/penguins-eggs-artifact-manifest.schema.json"
+      - "schemas/penguins-eggs-runtime-output-inventory.schema.json"
+      - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "test/gme/**"
       - "test/artifacts/**"
       - "test/phase6/gme-adapter-contract.test.ts"
       - "test/validate.sh"
       - "docs/GME*.md"
       - "docs/artifact-manifest.md"
+      - "docs/runtime-artifact-discovery.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -62,4 +68,4 @@ jobs:
       - run: npm test
       - run: npm run validate
       - name: Validate GME descriptor schemas
-        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
+        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json','schemas/penguins-eggs-runtime-output-inventory.schema.json','fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"

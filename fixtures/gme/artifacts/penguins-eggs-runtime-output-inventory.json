@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "repository": "OpenOS-Project-Ecosystem-OOC/penguins-eggs",
+    "ref": "all-features",
+    "commit": "6c49bb6970e4c460be68e086d3618f6f9ec4499c"
+  },
+  "outputs": [
+    {
+      "kind": "iso",
+      "status": "always-after-success",
+      "pathRule": "snapshot_dir/<isoFilename> is a symlink alias to snapshot_mnt/<isoFilename>",
+      "verification": "Require successful producer completion, resolve canonical path, and verify a regular file within an explicit allowed root.",
+      "notes": "Preserve alias and canonical path."
+    },
+    {
+      "kind": "checksum",
+      "status": "conditional",
+      "pathRule": "snapshot_dir/<iso basename>.md5 and .sha256 when make_md5sum is enabled",
+      "verification": "Check each sidecar independently; do not infer from ISO existence."
+    },
+    {
+      "kind": "recovery-iso",
+      "status": "conditional",
+      "pathRule": "isoPath with .iso replaced by -recovery.iso",
+      "verification": "Include only after recovery adapter reports success and the output exists as a regular file."
+    },
+    {
+      "kind": "sbom",
+      "status": "conditional",
+      "pathRule": "<outputDir>/<ISO basename>.sbom.<json|txt>; standalone --sbom defaults to snapshot_dir/sbom; --audit defaults to /var/lib/eggs/audit unless --sbom is also set",
+      "verification": "Require actual output file; format determines json or txt extension."
+    },
+    {
+      "kind": "attestation",
+      "status": "conditional",
+      "pathRule": "<audit outputDir>/<ISO basename>.attestation.json",
+      "verification": "Require configured Vouch key, successful attestation result, and actual output file."
+    },
+    {
+      "kind": "incus-image",
+      "status": "expected-if-enabled",
+      "pathRule": "Configured distrobuilder output directory; default /var/lib/eggs/distrobuilder; documented incus.tar.xz and rootfs.tar.xz names",
+      "verification": "Enumerate actual regular files; expected names are not proof of output."
+    },
+    {
+      "kind": "lxc-image",
+      "status": "expected-if-enabled",
+      "pathRule": "Configured distrobuilder output directory; default /var/lib/eggs/distrobuilder; documented rootfs.tar.xz output name",
+      "verification": "Enumerate actual regular files; verify image type from producer metadata where available."
+    },
+    {
+      "kind": "license-policy",
+      "status": "not-default-artifact",
+      "pathRule": "<audit outputDir>/.grant.yaml when Grant initializes a default policy",
+      "verification": "Treat as audit configuration, not a distributable artifact unless separately requested."
+    }
+  ],
+  "effectfulOptions": [
+    "--lfs",
+    "--ipfs",
+    "--publish-incus",
+    "--snapshot",
+    "--audit-hardening",
+    "--recovery",
+    "--distrobuilder",
+    "configured post-produce plugins"
+  ]
+}
