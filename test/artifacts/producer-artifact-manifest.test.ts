@@ -29,7 +29,7 @@ describe('producer result to verified artifact manifest bridge', () => {
     assert.equal(manifest.runId, 'run-1')
     assert.equal(manifest.artifacts[0].sha256, createHash('sha256').update(bytes).digest('hex'))
     assert.equal(manifest.artifacts[0].sizeBytes, bytes.length)
-  })))
+  }))
   it('rejects producer size and digest claims that differ from host observations', async () => withTempDir(async root => {
     const file = path.join(root, 'system.iso'), bytes = Buffer.from('actual bytes')
     await writeFile(file, bytes)
