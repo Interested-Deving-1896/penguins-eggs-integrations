@@ -1,3 +1,4 @@
+import { PENGUINS_EGGS_ARTIFACT_KINDS } from './penguins-eggs.js'
 import type { PenguinsEggsArtifactKind } from './penguins-eggs.js'
 
 export const PRODUCER_TERMINAL_STATUSES = [
@@ -98,7 +99,7 @@ export function isProducerRunResult(value: unknown): value is ProducerRunResult 
     if (!artifact || typeof artifact !== 'object') return false
     const a = artifact as Record<string, unknown>
     if (
-      typeof a.kind !== 'string' ||
+      !PENGUINS_EGGS_ARTIFACT_KINDS.includes(a.kind as PenguinsEggsArtifactKind) ||
       typeof a.path !== 'string' || !a.path.startsWith('/') ||
       typeof a.producer !== 'string' ||
       !PRODUCER_ARTIFACT_VERIFICATION_STATES.includes(a.verification as ProducerArtifactVerificationState) ||
