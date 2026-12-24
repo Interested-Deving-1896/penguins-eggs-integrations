@@ -2,7 +2,7 @@ name: GME Contract CI
 
 on:
   pull_request:
-    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
+    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -35,7 +35,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
