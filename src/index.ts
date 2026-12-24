@@ -45,3 +45,19 @@ export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity,
 // Read-only, host-authorized artifact manifest construction.
 export { buildPenguinsEggsArtifactManifest, PENGUINS_EGGS_ARTIFACT_KINDS, buildBdfsArtifactStagingPlan } from './artifacts/index.js'
 export type { PenguinsEggsArtifactKind, PenguinsEggsArtifactInput, PenguinsEggsArtifactRecord, PenguinsEggsArtifactManifest, BuildPenguinsEggsArtifactManifestOptions, BuildBdfsArtifactStagingPlanOptions, BdfsArtifactCopyStep, BdfsArtifactStagingPlan } from './artifacts/index.js'
+
+// Versioned producer-run contract and conservative legacy GUI compatibility.
+export {
+  adaptLegacyEggsGuiResult,
+  isProducerRunResult,
+  PRODUCER_TERMINAL_STATUSES,
+  PRODUCER_ARTIFACT_VERIFICATION_STATES,
+} from './artifacts/index.js'
+export type {
+  ProducerTerminalStatus,
+  ProducerArtifactVerificationState,
+  ProducerRunArtifact,
+  ProducerOptionalStep,
+  ProducerRunResult,
+  LegacyEggsGuiCompatibilityResult,
+} from './artifacts/index.js'

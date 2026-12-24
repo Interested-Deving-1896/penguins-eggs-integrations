@@ -2,7 +2,7 @@ name: GME Contract CI
 
 on:
   pull_request:
-    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner]
+    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -13,8 +13,12 @@ on:
       - "schemas/penguins-eggs-runtime-output-inventory.schema.json"
       - "schemas/bdfs-artifact-staging-plan.schema.json"
       - "schemas/gui-run-correlation-audit.schema.json"
+      - "schemas/producer-run-result.schema.json"
+      - "schemas/producer-run-result.schema.json"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
+      - "fixtures/gme/artifacts/producer-run-result.json"
+      - "fixtures/gme/artifacts/producer-run-result.json"
       - "test/gme/**"
       - "test/artifacts/**"
       - "test/phase6/gme-adapter-contract.test.ts"
@@ -24,12 +28,14 @@ on:
       - "docs/runtime-artifact-discovery.md"
       - "docs/bdfs-artifact-staging-plan.md"
       - "docs/gui-run-correlation-audit.md"
+      - "docs/producer-run-result-contract.md"
+      - "docs/producer-run-result-contract.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -40,8 +46,10 @@ on:
       - "schemas/penguins-eggs-runtime-output-inventory.schema.json"
       - "schemas/bdfs-artifact-staging-plan.schema.json"
       - "schemas/gui-run-correlation-audit.schema.json"
+      - "schemas/producer-run-result.schema.json"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
+      - "fixtures/gme/artifacts/producer-run-result.json"
       - "test/gme/**"
       - "test/artifacts/**"
       - "test/phase6/gme-adapter-contract.test.ts"
@@ -51,6 +59,7 @@ on:
       - "docs/runtime-artifact-discovery.md"
       - "docs/bdfs-artifact-staging-plan.md"
       - "docs/gui-run-correlation-audit.md"
+      - "docs/producer-run-result-contract.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -78,4 +87,4 @@ jobs:
       - run: npm test
       - run: npm run validate
       - name: Validate GME descriptor schemas
-        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json','schemas/penguins-eggs-runtime-output-inventory.schema.json','schemas/bdfs-artifact-staging-plan.schema.json','schemas/gui-run-correlation-audit.schema.json','fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json','fixtures/gme/artifacts/gui-run-correlation-audit.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
+        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json','schemas/penguins-eggs-runtime-output-inventory.schema.json','schemas/bdfs-artifact-staging-plan.schema.json','schemas/gui-run-correlation-audit.schema.json','schemas/producer-run-result.schema.json','fixtures/gme/artifacts/producer-run-result.json','fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json','fixtures/gme/artifacts/gui-run-correlation-audit.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
