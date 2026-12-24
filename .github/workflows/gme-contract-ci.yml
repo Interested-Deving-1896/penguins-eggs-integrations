@@ -2,7 +2,7 @@ name: GME Contract CI
 
 on:
   pull_request:
-    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
+    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -14,10 +14,8 @@ on:
       - "schemas/bdfs-artifact-staging-plan.schema.json"
       - "schemas/gui-run-correlation-audit.schema.json"
       - "schemas/producer-run-result.schema.json"
-      - "schemas/producer-run-result.schema.json"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
-      - "fixtures/gme/artifacts/producer-run-result.json"
       - "fixtures/gme/artifacts/producer-run-result.json"
       - "test/gme/**"
       - "test/artifacts/**"
@@ -29,13 +27,13 @@ on:
       - "docs/bdfs-artifact-staging-plan.md"
       - "docs/gui-run-correlation-audit.md"
       - "docs/producer-run-result-contract.md"
-      - "docs/producer-run-result-contract.md"
+      - "docs/producer-artifact-manifest-bridge.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -60,6 +58,7 @@ on:
       - "docs/bdfs-artifact-staging-plan.md"
       - "docs/gui-run-correlation-audit.md"
       - "docs/producer-run-result-contract.md"
+      - "docs/producer-artifact-manifest-bridge.md"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"

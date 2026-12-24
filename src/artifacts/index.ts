@@ -1,3 +1,5 @@
+export { buildProducerArtifactManifest } from './producer-artifact-manifest.js'
+export type { BuildProducerArtifactManifestOptions } from './producer-artifact-manifest.js'
 export {
   buildPenguinsEggsArtifactManifest,
   PENGUINS_EGGS_ARTIFACT_KINDS,
