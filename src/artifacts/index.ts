@@ -17,3 +17,17 @@ export type {
   BdfsArtifactCopyStep,
   BdfsArtifactStagingPlan,
 } from './bdfs-staging-plan.js'
+export {
+  adaptLegacyEggsGuiResult,
+  isProducerRunResult,
+  PRODUCER_TERMINAL_STATUSES,
+  PRODUCER_ARTIFACT_VERIFICATION_STATES,
+} from './producer-run-result.js'
+export type {
+  ProducerTerminalStatus,
+  ProducerArtifactVerificationState,
+  ProducerRunArtifact,
+  ProducerOptionalStep,
+  ProducerRunResult,
+  LegacyEggsGuiCompatibilityResult,
+} from './producer-run-result.js'
