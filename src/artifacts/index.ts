@@ -1,4 +1,6 @@
 export { buildProducerArtifactManifest } from './producer-artifact-manifest.js'
+export { buildProducerBdfsStagingPlan } from './producer-bdfs-staging-plan.js'
+export type { BuildProducerBdfsStagingPlanOptions, ProducerBdfsStagingPlanResult } from './producer-bdfs-staging-plan.js'
 export type { BuildProducerArtifactManifestOptions } from './producer-artifact-manifest.js'
 export {
   buildPenguinsEggsArtifactManifest,
