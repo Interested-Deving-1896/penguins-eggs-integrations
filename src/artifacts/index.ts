@@ -22,6 +22,12 @@ export type {
   BdfsArtifactStagingPlan,
 } from './bdfs-staging-plan.js'
 export {
+  validateBdfsArtifactStagingPlan,
+} from './bdfs-staging-plan-validation.js'
+export type {
+  BdfsArtifactStagingPlanValidation,
+} from './bdfs-staging-plan-validation.js'
+export {
   adaptLegacyEggsGuiResult,
   isProducerRunResult,
   PRODUCER_TERMINAL_STATUSES,
