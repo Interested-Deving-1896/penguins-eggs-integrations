@@ -52,6 +52,28 @@ describe('BDFS staging plan structural audit', () => {
     assert.ok(result.errors.some(error => error.includes('destinationPath must be a child')))
   })
 
+  it('rejects non-canonical source and destination paths', () => {
+    const sourcePlan = validPlan()
+    const sourceCopy = sourcePlan.steps[1]
+    assert.equal(sourceCopy.type, 'copy-and-verify')
+    if (sourceCopy.type === 'copy-and-verify') {
+      sourceCopy.sourcePath = '/producer/output/../output/system.iso'
+    }
+    const sourceResult = validateBdfsArtifactStagingPlan(sourcePlan)
+    assert.equal(sourceResult.valid, false)
+    assert.ok(sourceResult.errors.some(error => error.includes('sourcePath must be absolute and canonical')))
+
+    const destinationPlan = validPlan()
+    const destinationCopy = destinationPlan.steps[1]
+    assert.equal(destinationCopy.type, 'copy-and-verify')
+    if (destinationCopy.type === 'copy-and-verify') {
+      destinationCopy.destinationPath = path.join(stagingDirectory, 'nested', '..', 'artifact.iso')
+    }
+    const destinationResult = validateBdfsArtifactStagingPlan(destinationPlan)
+    assert.equal(destinationResult.valid, false)
+    assert.ok(destinationResult.errors.some(error => error.includes('destinationPath must be absolute and canonical')))
+  })
+
   it('rejects shell-like or altered BDFS arguments', () => {
     const plan = validPlan()
     const last = plan.steps[2]
