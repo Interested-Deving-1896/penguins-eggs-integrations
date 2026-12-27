@@ -66,7 +66,7 @@ describe('BDFS staging plan structural audit', () => {
   })
 
   it('rejects missing explicit and privileged-operation gates', () => {
-    const plan = { ...validPlan(), requiresExplicitExecution: false as true }
+    const plan = { ...validPlan(), requiresExplicitExecution: false }
     const result = validateBdfsArtifactStagingPlan(plan)
     assert.equal(result.valid, false)
     assert.ok(result.errors.some(error => error.includes('explicit execution approval')))
