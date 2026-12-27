@@ -67,7 +67,7 @@ describe('BDFS staging plan structural audit', () => {
     const destinationCopy = destinationPlan.steps[1]
     assert.equal(destinationCopy.type, 'copy-and-verify')
     if (destinationCopy.type === 'copy-and-verify') {
-      destinationCopy.destinationPath = path.join(stagingDirectory, 'nested', '..', 'artifact.iso')
+      destinationCopy.destinationPath = `${stagingDirectory}/nested/../artifact.iso`
     }
     const destinationResult = validateBdfsArtifactStagingPlan(destinationPlan)
     assert.equal(destinationResult.valid, false)
