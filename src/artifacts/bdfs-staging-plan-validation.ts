@@ -70,11 +70,15 @@ export function validateBdfsArtifactStagingPlan(
       errors.push(`step ${index + 1} must be a copy-and-verify step`)
       continue
     }
-    if (typeof step.sourcePath !== 'string' || !path.isAbsolute(step.sourcePath)) {
-      errors.push(`copy step ${index + 1} sourcePath must be absolute`)
+    if (typeof step.sourcePath !== 'string' ||
+        !path.isAbsolute(step.sourcePath) ||
+        path.resolve(step.sourcePath) !== step.sourcePath) {
+      errors.push(`copy step ${index + 1} sourcePath must be absolute and canonical`)
     }
-    if (typeof step.destinationPath !== 'string' || !path.isAbsolute(step.destinationPath)) {
-      errors.push(`copy step ${index + 1} destinationPath must be absolute`)
+    if (typeof step.destinationPath !== 'string' ||
+        !path.isAbsolute(step.destinationPath) ||
+        path.resolve(step.destinationPath) !== step.destinationPath) {
+      errors.push(`copy step ${index + 1} destinationPath must be absolute and canonical`)
     } else if (typeof plan.stagingDirectory === 'string') {
       const relative = path.relative(plan.stagingDirectory, step.destinationPath)
       if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
