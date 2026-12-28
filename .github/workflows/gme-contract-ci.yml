@@ -39,7 +39,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -52,9 +52,11 @@ on:
       - "schemas/gui-run-correlation-audit.schema.json"
       - "schemas/producer-run-result.schema.json"
       - "schemas/bdfs-execution-approval.schema.json"
+      - "schemas/bdfs-host-execution-journal.schema.json"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
       - "fixtures/gme/artifacts/producer-run-result.json"
+      - "fixtures/gme/artifacts/bdfs-host-execution-journal.json"
       - "test/gme/**"
       - "test/artifacts/**"
       - "test/phase6/gme-adapter-contract.test.ts"
