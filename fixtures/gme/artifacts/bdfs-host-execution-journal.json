@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "evt-example-0001",
+  "executionId": "exec-example-0001",
+  "planId": "plan-example-0001",
+  "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "approvalId": "approval-example-0001",
+  "authenticatedSubject": "operator:example",
+  "policyVersion": "policy-example-v1",
+  "sequence": 0,
+  "attempt": 1,
+  "phase": "prepare",
+  "status": "rejected-before-start",
+  "recordedAt": "2026-12-28T00:00:00Z",
+  "trustedTimeSource": "example-test-clock",
+  "idempotencyKey": "idem-example-0001",
+  "evidenceRefs": [
+    "fixture-only:no-host-operation"
+  ]
+}
