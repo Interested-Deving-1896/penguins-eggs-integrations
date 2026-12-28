@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/bdfs-host-execution-journal.schema.json",
+  "title": "BDFS Host Execution Journal Event",
+  "description": "Structural event contract only; not an authorization or execution token.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "executionId",
+    "planId",
+    "planDigest",
+    "phase",
+    "status",
+    "sequence",
+    "recordedAt",
+    "policyVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "approvalId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authenticatedSubject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policyVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "phase": {
+      "enum": [
+        "prepare",
+        "authorize",
+        "stage",
+        "verify",
+        "apply",
+        "validate",
+        "finalize",
+        "recover",
+        "cleanup"
+      ]
+    },
+    "status": {
+      "enum": [
+        "rejected-before-start",
+        "authorization-denied",
+        "approval-consumed",
+        "staging-incomplete",
+        "verification-failed",
+        "apply-not-started",
+        "apply-succeeded",
+        "apply-failed",
+        "apply-outcome-unknown",
+        "validation-failed",
+        "partial-state",
+        "recovery-required",
+        "cancelled",
+        "completed"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trustedTimeSource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestEntryId",
+        "sourceDigest",
+        "destinationId",
+        "copyState"
+      ],
+      "properties": {
+        "manifestEntryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "destinationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "copyState": {
+          "enum": [
+            "not-started",
+            "copying",
+            "copied-unverified",
+            "verified",
+            "failed",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "bdfsInvocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocationId",
+        "outcome"
+      ],
+      "properties": {
+        "invocationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "not-started",
+            "succeeded",
+            "failed",
+            "unknown"
+          ]
+        },
+        "exitCode": {
+          "type": "integer"
+        }
+      }
+    },
+    "failureCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  }
+}
