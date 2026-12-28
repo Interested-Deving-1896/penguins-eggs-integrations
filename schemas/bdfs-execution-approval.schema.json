@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDFS Execution Approval and State Contract",
+  "description": "Structural contract for plan-bound operator approvals and fail-closed execution state. It is not an authentication or execution authorization mechanism.",
+  "oneOf": [
+    { "$ref": "#/$defs/approval" },
+    { "$ref": "#/$defs/executionState" }
+  ],
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "approvalId", "planSha256", "approvedBy", "approvedAt", "expiresAt", "permittedOperations", "singleUse"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "approvalId": { "type": "string", "minLength": 1 },
+        "planSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "approvedBy": { "type": "string", "minLength": 1 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "permittedOperations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["create-staging-directory", "copy-and-verify", "create-overlay-workspace"] }
+        },
+        "singleUse": { "const": true }
+      }
+    },
+    "executionState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "executionId", "planSha256", "state", "approvalId", "approvalConsumed", "updatedAt"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "executionId": { "type": "string", "minLength": 1 },
+        "planSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "state": { "enum": ["planned", "awaiting-approval", "approved", "executing", "succeeded", "failed", "cancelled", "expired", "revoked"] },
+        "approvalId": { "type": ["string", "null"] },
+        "approvalConsumed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
