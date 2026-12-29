@@ -16,6 +16,7 @@ on:
       - "schemas/producer-run-result.schema.json"
       - "schemas/bdfs-execution-approval.schema.json"
       - "schemas/bdfs-host-execution-journal.schema.json"
+      - "scripts/validate-bdfs-host-journal-schema.mjs"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
       - "fixtures/gme/artifacts/producer-run-result.json"
@@ -39,7 +40,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract, integration/bdfs-host-journal-schema-validation]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -53,6 +54,7 @@ on:
       - "schemas/producer-run-result.schema.json"
       - "schemas/bdfs-execution-approval.schema.json"
       - "schemas/bdfs-host-execution-journal.schema.json"
+      - "scripts/validate-bdfs-host-journal-schema.mjs"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
       - "fixtures/gme/artifacts/producer-run-result.json"
