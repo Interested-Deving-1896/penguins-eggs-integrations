@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/schemas/bdfs-host-execution-journal.schema.json",
   "title": "BDFS Host Execution Journal Event",
   "description": "Structural event contract only; not an authorization or execution token.",
   "type": "object",
