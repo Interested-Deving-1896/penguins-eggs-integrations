@@ -41,3 +41,16 @@ export type {
   ProducerRunResult,
   LegacyEggsGuiCompatibilityResult,
 } from './producer-run-result.js'
+export {
+  BDFS_APPROVABLE_OPERATIONS,
+  validateBdfsExecutionApprovalEnvelope,
+  transitionBdfsExecutionState,
+} from './bdfs-approval-envelope.js'
+export type {
+  BdfsApprovableOperation,
+  BdfsExecutionApprovalEnvelope,
+  BdfsExecutionApprovalValidation,
+  BdfsExecutionStatus,
+  BdfsExecutionState,
+  BdfsExecutionStateTransition,
+} from './bdfs-approval-envelope.js'
