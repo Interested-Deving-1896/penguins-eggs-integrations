@@ -38,8 +38,20 @@ function validate(value, rule, pointer = '$') {
     if (rule.minLength !== undefined && [...value].length < rule.minLength) errors.push(`${pointer}: string is shorter than minLength`)
     if (rule.pattern !== undefined && !(new RegExp(rule.pattern)).test(value)) errors.push(`${pointer}: string does not match pattern`)
     if (rule.format === 'date-time') {
-      const rfc3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
-      if (!rfc3339.test(value) || !Number.isFinite(Date.parse(value))) errors.push(`${pointer}: expected RFC 3339 date-time`)
+      const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value)
+      if (!match || !Number.isFinite(Date.parse(value))) {
+        errors.push(`${pointer}: expected RFC 3339 date-time`)
+      } else {
+        const [, yearText, monthText, dayText, hourText, minuteText, secondText, , , offsetHourText, offsetMinuteText] = match
+        const year = Number(yearText), month = Number(monthText), day = Number(dayText)
+        const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText)
+        const calendar = new Date(Date.UTC(year, month - 1, day))
+        const validDate = calendar.getUTCFullYear() === year && calendar.getUTCMonth() === month - 1 && calendar.getUTCDate() === day
+        const validTime = hour <= 23 && minute <= 59 && second <= 59
+        const validOffset = offsetHourText === undefined ||
+          (Number(offsetHourText) <= 23 && Number(offsetMinuteText) <= 59)
+        if (!validDate || !validTime || !validOffset) errors.push(`${pointer}: expected valid RFC 3339 calendar date, time, and offset`)
+      }
     }
   } else if (rule.type === 'integer') {
     if (!Number.isInteger(value)) return [`${pointer}: expected integer`]
@@ -79,6 +91,8 @@ const invalidPhase = { ...fixture, phase: 'execute-shell' }
 expectInvalid(invalidPhase, 'unknown phase')
 const invalidTime = { ...fixture, recordedAt: 'not-a-time' }
 expectInvalid(invalidTime, 'invalid timestamp')
+const impossibleDate = { ...fixture, recordedAt: '2026-02-31T00:00:00Z' }
+expectInvalid(impossibleDate, 'impossible calendar date')
 const duplicateEvidence = { ...fixture, evidenceRefs: ['same', 'same'] }
 expectInvalid(duplicateEvidence, 'duplicate evidence reference')
 const invalidNestedDigest = { ...fixture, artifact: {
