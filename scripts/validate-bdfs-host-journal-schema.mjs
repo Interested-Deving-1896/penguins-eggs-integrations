@@ -38,7 +38,7 @@ function validate(value, rule, pointer = '$') {
     if (rule.minLength !== undefined && [...value].length < rule.minLength) errors.push(`${pointer}: string is shorter than minLength`)
     if (rule.pattern !== undefined && !(new RegExp(rule.pattern)).test(value)) errors.push(`${pointer}: string does not match pattern`)
     if (rule.format === 'date-time') {
-      const rfc3339 = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/
+      const rfc3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
       if (!rfc3339.test(value) || !Number.isFinite(Date.parse(value))) errors.push(`${pointer}: expected RFC 3339 date-time`)
     }
   } else if (rule.type === 'integer') {
