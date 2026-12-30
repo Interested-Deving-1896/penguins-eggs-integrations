@@ -2,7 +2,7 @@ name: GME Contract CI
 
 on:
   pull_request:
-    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/producer-to-bdfs-staging-plan, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract, integration/bdfs-host-journal-schema-validation]
+    branches: [master, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/producer-to-bdfs-staging-plan, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract, integration/bdfs-host-journal-schema-validation, integration/disposable-vm-qualification-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
@@ -17,6 +17,10 @@ on:
       - "schemas/bdfs-execution-approval.schema.json"
       - "schemas/bdfs-host-execution-journal.schema.json"
       - "scripts/validate-bdfs-host-journal-schema.mjs"
+      - "schemas/disposable-vm-qualification.schema.json"
+      - "fixtures/gme/runtime/disposable-vm-qualification.json"
+      - "scripts/validate-disposable-vm-qualification.mjs"
+      - "docs/disposable-vm-runner-qualification.md"
       - "fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json"
       - "fixtures/gme/artifacts/gui-run-correlation-audit.json"
       - "fixtures/gme/artifacts/producer-run-result.json"
@@ -100,3 +104,5 @@ jobs:
         run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json','schemas/penguins-eggs-artifact-manifest.schema.json','schemas/penguins-eggs-runtime-output-inventory.schema.json','schemas/bdfs-artifact-staging-plan.schema.json','schemas/gui-run-correlation-audit.schema.json','schemas/producer-run-result.schema.json','schemas/bdfs-execution-approval.schema.json','schemas/bdfs-host-execution-journal.schema.json','fixtures/gme/artifacts/bdfs-host-execution-journal.json','fixtures/gme/artifacts/producer-run-result.json','fixtures/gme/artifacts/penguins-eggs-runtime-output-inventory.json','fixtures/gme/artifacts/gui-run-correlation-audit.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
       - name: Validate BDFS host journal fixture against its schema
         run: node scripts/validate-bdfs-host-journal-schema.mjs
+      - name: Validate disposable VM qualification contract
+        run: node scripts/validate-disposable-vm-qualification.mjs
