@@ -41,3 +41,7 @@ export type {
 // Rich declarative GME adapter registration contract (metadata-only).
 export { validateGmeAdapterDescriptor, toGmePlannerDescriptor } from './gme-adapter/index.js'
 export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity, GmeMigrationDirection, GmeCapabilityEquivalence, GmeSemanticLoss, GmePlannerBridgeOptions, GmePlannerBridgeResult } from './gme-adapter/index.js'
+
+// Read-only, host-authorized artifact manifest construction.
+export { buildPenguinsEggsArtifactManifest, PENGUINS_EGGS_ARTIFACT_KINDS } from './artifacts/index.js'
+export type { PenguinsEggsArtifactKind, PenguinsEggsArtifactInput, PenguinsEggsArtifactRecord, PenguinsEggsArtifactManifest, BuildPenguinsEggsArtifactManifestOptions } from './artifacts/index.js'
