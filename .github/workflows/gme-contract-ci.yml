@@ -44,7 +44,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/gme-contract-ci.yml"
   push:
-    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract, integration/bdfs-host-journal-schema-validation]
+    branches: [integration/gme-planner-adapter-contract, integration/verified-artifact-manifest-builder, integration/runtime-artifact-discovery-contract, integration/bdfs-artifact-staging-dry-run-planner, integration/gui-run-correlation-audit, integration/producer-run-result-contract, integration/verified-producer-artifact-manifest, integration/bdfs-staging-plan-audit, integration/bdfs-approval-envelope-state-contract, integration/bdfs-host-executor-recovery-contract, integration/bdfs-host-journal-schema-validation, integration/disposable-vm-qualification-contract]
     paths:
       - "src/gme/**"
       - "src/gme-adapter/**"
