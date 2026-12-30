@@ -43,5 +43,5 @@ export { validateGmeAdapterDescriptor, toGmePlannerDescriptor } from './gme-adap
 export type { GmeAdapterDescriptor, GmeDescriptorValidation, GmeAdapterMaturity, GmeMigrationDirection, GmeCapabilityEquivalence, GmeSemanticLoss, GmePlannerBridgeOptions, GmePlannerBridgeResult } from './gme-adapter/index.js'
 
 // Read-only, host-authorized artifact manifest construction.
-export { buildPenguinsEggsArtifactManifest, PENGUINS_EGGS_ARTIFACT_KINDS } from './artifacts/index.js'
-export type { PenguinsEggsArtifactKind, PenguinsEggsArtifactInput, PenguinsEggsArtifactRecord, PenguinsEggsArtifactManifest, BuildPenguinsEggsArtifactManifestOptions } from './artifacts/index.js'
+export { buildPenguinsEggsArtifactManifest, PENGUINS_EGGS_ARTIFACT_KINDS, buildBdfsArtifactStagingPlan } from './artifacts/index.js'
+export type { PenguinsEggsArtifactKind, PenguinsEggsArtifactInput, PenguinsEggsArtifactRecord, PenguinsEggsArtifactManifest, BuildPenguinsEggsArtifactManifestOptions, BuildBdfsArtifactStagingPlanOptions, BdfsArtifactCopyStep, BdfsArtifactStagingPlan } from './artifacts/index.js'

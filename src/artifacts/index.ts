@@ -9,3 +9,11 @@ export type {
   PenguinsEggsArtifactManifest,
   BuildPenguinsEggsArtifactManifestOptions,
 } from './penguins-eggs.js'
+export {
+  buildBdfsArtifactStagingPlan,
+} from './bdfs-staging-plan.js'
+export type {
+  BuildBdfsArtifactStagingPlanOptions,
+  BdfsArtifactCopyStep,
+  BdfsArtifactStagingPlan,
+} from './bdfs-staging-plan.js'
