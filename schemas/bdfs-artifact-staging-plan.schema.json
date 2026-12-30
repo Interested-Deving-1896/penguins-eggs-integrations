@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDFS Artifact Staging Plan",
+  "description": "A non-executing host plan for verified artifact copies and BDFS overlay workspace creation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "workspaceName",
+    "stagingDirectory",
+    "backend",
+    "executable",
+    "steps",
+    "preconditions",
+    "requiresExplicitExecution",
+    "requiresPrivilegedOperations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspaceName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "stagingDirectory": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "backend": {
+      "const": "overlay"
+    },
+    "executable": {
+      "const": "bdfs"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "path"
+            ],
+            "properties": {
+              "type": {
+                "const": "create-staging-directory"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "sourcePath",
+              "destinationPath",
+              "expectedSizeBytes",
+              "expectedSha256"
+            ],
+            "properties": {
+              "type": {
+                "const": "copy-and-verify"
+              },
+              "sourcePath": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "destinationPath": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "expectedSizeBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "argv"
+            ],
+            "properties": {
+              "type": {
+                "const": "create-overlay-workspace"
+              },
+              "argv": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "requiresExplicitExecution": {
+      "const": true
+    },
+    "requiresPrivilegedOperations": {
+      "const": true
+    }
+  }
+}
