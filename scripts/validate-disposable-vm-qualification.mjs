@@ -35,12 +35,24 @@ function validate(value, rule, path = '$') {
   if (rule.enum && !rule.enum.includes(value)) errors.push(`${path}: value outside enum`)
   return errors
 }
-function expectValid(value, label) {
+function validateRecord(value) {
   const errors = validate(value, schema)
+  if (value?.status === 'qualified') {
+    if (value.runner?.vmBoundary !== 'hardware-virtualized') errors.push('qualified status requires a verified hardware VM boundary')
+    if (value.lifecycle?.teardownAttestation !== 'required') errors.push('qualified status requires teardown attestation')
+    for (const key of ['imageProvenance', 'isolationTest', 'networkTest', 'resourceLimitTest', 'teardownTest']) {
+      const expected = key === 'imageProvenance' ? 'verified' : 'passed'
+      if (value.evidence?.[key] !== expected) errors.push(`qualified status requires ${key}=${expected}`)
+    }
+  }
+  return errors
+}
+function expectValid(value, label) {
+  const errors = validateRecord(value)
   assert.deepEqual(errors, [], `${label}: ${errors.join('; ')}`)
 }
 function expectInvalid(value, label) {
-  assert.ok(validate(value, schema).length > 0, `${label} must fail closed`)
+  assert.ok(validateRecord(value).length > 0, `${label} must fail closed`)
 }
 expectValid(fixture, 'unqualified fixture shape')
 for (const [label, mutate] of [
@@ -53,7 +65,7 @@ for (const [label, mutate] of [
   ['privileged operations', x => { x.executionPolicy.privilegedOperations = 'enabled' }],
   ['BDFS execution', x => { x.executionPolicy.bdfsOperations = 'enabled' }],
   ['product build activation', x => { x.executionPolicy.productBuilds = 'enabled' }],
-  ['missing teardown attestation', x => { x.lifecycle.teardownAttestation = 'missing' }],
+  ['invalid teardown attestation state', x => { x.lifecycle.teardownAttestation = 'absent' }],
   ['unbounded runtime', x => { x.resources.maxRuntimeMinutes = 0 }],
 ]) {
   const candidate = structuredClone(fixture)
@@ -63,8 +75,10 @@ for (const [label, mutate] of [
 const falselyQualified = structuredClone(fixture)
 falselyQualified.status = 'qualified'
 falselyQualified.runner.vmBoundary = 'hardware-virtualized'
-falselyQualified.evidence = { imageProvenance: 'verified', isolationTest: 'passed', networkTest: 'passed', resourceLimitTest: 'passed', teardownTest: 'passed', observedAt: '2026-12-30T00:00:00Z' }
-expectValid(falselyQualified, 'structurally complete qualification record')
+expectInvalid(falselyQualified, 'qualified status without external evidence')
+const fullyQualified = structuredClone(falselyQualified)
+fullyQualified.evidence = { imageProvenance: 'verified', isolationTest: 'passed', networkTest: 'passed', resourceLimitTest: 'passed', teardownTest: 'passed', observedAt: '2026-12-30T00:00:00Z' }
+expectValid(fullyQualified, 'qualification record with complete evidence')
 assert.equal(fixture.status, 'not-qualified')
 assert.equal(fixture.runner.vmBoundary, 'unverified')
 assert.equal(fixture.evidence.teardownTest, 'missing')
