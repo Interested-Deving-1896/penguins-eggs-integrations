@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "requestId": "host-request-0001",
+  "runId": "host-run-0001",
+  "producer": "penguins-eggs-cli",
+  "terminalStatus": "partial",
+  "process": {
+    "exitCode": 0,
+    "startedAt": "2026-12-23T12:00:00Z",
+    "completedAt": "2026-12-23T12:04:00Z"
+  },
+  "postProcessingStatus": "partial",
+  "artifacts": [
+    {
+      "kind": "iso",
+      "path": "/var/lib/eggs/snapshots/example.iso",
+      "producer": "penguins-eggs-cli",
+      "verification": "pending-verification",
+      "sizeBytes": null,
+      "sha256": null
+    }
+  ],
+  "optionalSteps": [
+    { "id": "sbom", "status": "skipped", "reason": "Not requested for this run." },
+    { "id": "attestation", "status": "failed", "reason": "Signing service unavailable." }
+  ],
+  "warnings": ["Artifact metadata is pending host verification."]
+}

@@ -1,3 +1,7 @@
+export { buildProducerArtifactManifest } from './producer-artifact-manifest.js'
+export { buildProducerBdfsStagingPlan } from './producer-bdfs-staging-plan.js'
+export type { BuildProducerBdfsStagingPlanOptions, ProducerBdfsStagingPlanResult } from './producer-bdfs-staging-plan.js'
+export type { BuildProducerArtifactManifestOptions } from './producer-artifact-manifest.js'
 export {
   buildPenguinsEggsArtifactManifest,
   PENGUINS_EGGS_ARTIFACT_KINDS,
@@ -17,3 +21,23 @@ export type {
   BdfsArtifactCopyStep,
   BdfsArtifactStagingPlan,
 } from './bdfs-staging-plan.js'
+export {
+  validateBdfsArtifactStagingPlan,
+} from './bdfs-staging-plan-validation.js'
+export type {
+  BdfsArtifactStagingPlanValidation,
+} from './bdfs-staging-plan-validation.js'
+export {
+  adaptLegacyEggsGuiResult,
+  isProducerRunResult,
+  PRODUCER_TERMINAL_STATUSES,
+  PRODUCER_ARTIFACT_VERIFICATION_STATES,
+} from './producer-run-result.js'
+export type {
+  ProducerTerminalStatus,
+  ProducerArtifactVerificationState,
+  ProducerRunArtifact,
+  ProducerOptionalStep,
+  ProducerRunResult,
+  LegacyEggsGuiCompatibilityResult,
+} from './producer-run-result.js'

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Penguins-Eggs Producer Run Result",
+  "description": "Versioned terminal producer result. Structural validity does not replace host-side path, size, symlink, and digest verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "runId", "producer", "terminalStatus", "process", "postProcessingStatus", "artifacts", "optionalSteps", "warnings"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "producer": { "type": "string", "minLength": 1 },
+    "terminalStatus": { "enum": ["succeeded", "failed", "cancelled", "partial"] },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exitCode", "startedAt", "completedAt"],
+      "properties": {
+        "exitCode": { "type": "integer" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "postProcessingStatus": { "enum": ["completed", "partial", "failed", "not-run"] },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path", "producer", "verification", "sizeBytes", "sha256"],
+        "properties": {
+          "kind": { "enum": ["iso", "recovery-iso", "sbom", "audit-report", "attestation", "incus-metadata", "rootfs", "vm-disk", "dwarfs", "other"] },
+          "path": { "type": "string", "pattern": "^/" },
+          "producer": { "type": "string", "minLength": 1 },
+          "verification": { "enum": ["verified", "pending-verification", "failed-verification"] },
+          "sizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+          "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "verification": { "const": "verified" } } },
+            "then": { "properties": { "sizeBytes": { "type": "integer", "minimum": 0 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } } }
+          }
+        ]
+      }
+    },
+    "optionalSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["completed", "skipped", "failed"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}
