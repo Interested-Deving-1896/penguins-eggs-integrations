@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Penguins-Eggs GUI Run Correlation Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sources",
+    "projects",
+    "integrationGate"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "project",
+          "repository",
+          "files"
+        ],
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "transport",
+          "outputStreaming",
+          "artifactManifest",
+          "artifactFields",
+          "findings"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "eggs-gui",
+              "penguins-gui"
+            ]
+          },
+          "transport": {
+            "type": "string"
+          },
+          "outputStreaming": {
+            "type": "boolean"
+          },
+          "documentedResultFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "observedResultFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "streamCorrelationField": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artifactDiscovery": {
+            "type": "string"
+          },
+          "artifactManagementScope": {
+            "type": "string"
+          },
+          "artifactManifest": {
+            "type": "boolean"
+          },
+          "artifactFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "integrationGate": {
+      "type": "object",
+      "required": [
+        "automaticArtifactHandoff",
+        "required",
+        "hostMustEnforce",
+        "manifestBuilder",
+        "executionPerformed"
+      ],
+      "properties": {
+        "automaticArtifactHandoff": {
+          "const": false
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hostMustEnforce": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manifestBuilder": {
+          "const": "buildPenguinsEggsArtifactManifest"
+        },
+        "executionPerformed": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

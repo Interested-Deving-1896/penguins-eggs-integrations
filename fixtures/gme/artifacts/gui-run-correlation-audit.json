@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "sources": [
+    {
+      "project": "eggs-gui",
+      "repository": "Interested-Deving-1896/eggs-gui",
+      "ref": "master",
+      "commit": "9115d7a71be0c0b3ac62c5b80abd3edb10481cfa",
+      "files": [
+        "ARCHITECTURE.md",
+        "proto/eggs-gui.json",
+        "daemon/internal/rpc/server.go",
+        "daemon/internal/eggs/executor.go",
+        "src/bridge/daemon-client.ts"
+      ]
+    },
+    {
+      "project": "penguins-gui",
+      "repository": "pieroproietti/penguins-gui",
+      "ref": "main",
+      "commit": "795f5b18ee5b6db919c79a249e0f164f253e59d9",
+      "files": [
+        "README.md",
+        "main.go",
+        "go.mod"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "eggs-gui",
+      "transport": "json-rpc-unix-socket",
+      "outputStreaming": true,
+      "documentedResultFields": [
+        "taskId",
+        "exitCode"
+      ],
+      "observedResultFields": [
+        "exitCode"
+      ],
+      "streamCorrelationField": null,
+      "artifactManifest": false,
+      "artifactFields": [],
+      "findings": [
+        "The protocol documentation advertises taskId, but the inspected server handler returns only exitCode.",
+        "Output notifications contain line and isStderr but no task/run identifier.",
+        "No artifact paths, kinds, sizes, or SHA-256 values are returned."
+      ]
+    },
+    {
+      "id": "penguins-gui",
+      "transport": "direct-eggs-cli",
+      "outputStreaming": true,
+      "documentedResultFields": [],
+      "observedResultFields": [],
+      "streamCorrelationField": null,
+      "artifactDiscovery": "newest-iso-in-home-eggs",
+      "artifactManagementScope": "outside-initial-prototype",
+      "artifactManifest": false,
+      "artifactFields": [],
+      "findings": [
+        "README describes a newest-ISO lookup directly in /home/eggs.",
+        "The prototype explicitly places artifact management outside its initial scope.",
+        "No stable run correlation or per-artifact provenance contract is documented."
+      ]
+    }
+  ],
+  "integrationGate": {
+    "automaticArtifactHandoff": false,
+    "required": [
+      "requestId",
+      "runId",
+      "terminalStatus",
+      "exitCode",
+      "artifacts",
+      "artifact.kind",
+      "artifact.path",
+      "artifact.producer",
+      "artifact.status",
+      "artifact.sizeBytes",
+      "artifact.sha256",
+      "stream.runId"
+    ],
+    "hostMustEnforce": [
+      "allowedRoots",
+      "maxArtifactBytes",
+      "symlinkPolicy",
+      "workspaceNamePolicy"
+    ],
+    "manifestBuilder": "buildPenguinsEggsArtifactManifest",
+    "executionPerformed": false
+  }
+}
