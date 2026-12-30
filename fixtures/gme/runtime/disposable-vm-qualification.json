@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "qualificationId": "fixture-only-unqualified-runner",
+  "status": "not-qualified",
+  "runner": {
+    "class": "disposable-vm",
+    "ephemeral": true,
+    "vmBoundary": "unverified",
+    "provider": "not-yet-selected",
+    "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "isolation": {
+    "hostFilesystemShared": false,
+    "hostMountsAllowed": false,
+    "privilegedContainersAllowed": false,
+    "crossJobPersistence": false,
+    "snapshotBefore": true,
+    "snapshotAfter": true
+  },
+  "network": {
+    "defaultPolicy": "deny",
+    "egressAllowlist": [],
+    "metadataEndpointBlocked": true,
+    "credentialForwarding": false
+  },
+  "resources": {
+    "vcpus": 2,
+    "memoryMiB": 4096,
+    "diskGiB": 30,
+    "maxRuntimeMinutes": 60
+  },
+  "lifecycle": {
+    "createdPerJob": true,
+    "destroyedAfterJob": true,
+    "teardownAttestation": "required",
+    "artifactExportAllowlist": []
+  },
+  "secrets": {
+    "repositorySecretsAvailable": false,
+    "providerCredentialsAvailable": false,
+    "signingMaterialAvailable": false
+  },
+  "executionPolicy": {
+    "defaultUser": "unprivileged",
+    "privilegedOperations": "disabled",
+    "bdfsOperations": "disabled",
+    "productBuilds": "disabled",
+    "publication": "disabled",
+    "approvalRequired": true
+  },
+  "evidence": {
+    "imageProvenance": "missing",
+    "isolationTest": "missing",
+    "networkTest": "missing",
+    "resourceLimitTest": "missing",
+    "teardownTest": "missing",
+    "observedAt": "not-observed"
+  }
+}
