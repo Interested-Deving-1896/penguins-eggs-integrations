@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Disposable VM qualification evidence",
+  "description": "Declarative qualification record; not a runner provisioner or execution authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "qualificationId", "status", "runner", "isolation", "network", "resources", "lifecycle", "secrets", "executionPolicy", "evidence"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "qualificationId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["not-qualified", "qualified", "revoked"] },
+    "runner": {
+      "type": "object", "additionalProperties": false,
+      "required": ["class", "ephemeral", "vmBoundary", "provider", "imageDigest"],
+      "properties": {
+        "class": { "const": "disposable-vm" },
+        "ephemeral": { "const": true },
+        "vmBoundary": { "enum": ["hardware-virtualized", "unverified"] },
+        "provider": { "type": "string", "minLength": 1 },
+        "imageDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "isolation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hostFilesystemShared", "hostMountsAllowed", "privilegedContainersAllowed", "crossJobPersistence", "snapshotBefore", "snapshotAfter"],
+      "properties": {
+        "hostFilesystemShared": { "const": false },
+        "hostMountsAllowed": { "const": false },
+        "privilegedContainersAllowed": { "const": false },
+        "crossJobPersistence": { "const": false },
+        "snapshotBefore": { "const": true },
+        "snapshotAfter": { "const": true }
+      }
+    },
+    "network": {
+      "type": "object", "additionalProperties": false,
+      "required": ["defaultPolicy", "egressAllowlist", "metadataEndpointBlocked", "credentialForwarding"],
+      "properties": {
+        "defaultPolicy": { "const": "deny" },
+        "egressAllowlist": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "metadataEndpointBlocked": { "const": true },
+        "credentialForwarding": { "const": false }
+      }
+    },
+    "resources": {
+      "type": "object", "additionalProperties": false,
+      "required": ["vcpus", "memoryMiB", "diskGiB", "maxRuntimeMinutes"],
+      "properties": {
+        "vcpus": { "type": "integer", "minimum": 1 },
+        "memoryMiB": { "type": "integer", "minimum": 1024 },
+        "diskGiB": { "type": "integer", "minimum": 10 },
+        "maxRuntimeMinutes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "lifecycle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["createdPerJob", "destroyedAfterJob", "teardownAttestation", "artifactExportAllowlist"],
+      "properties": {
+        "createdPerJob": { "const": true },
+        "destroyedAfterJob": { "const": true },
+        "teardownAttestation": { "enum": ["required", "missing"] },
+        "artifactExportAllowlist": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "secrets": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repositorySecretsAvailable", "providerCredentialsAvailable", "signingMaterialAvailable"],
+      "properties": {
+        "repositorySecretsAvailable": { "const": false },
+        "providerCredentialsAvailable": { "const": false },
+        "signingMaterialAvailable": { "const": false }
+      }
+    },
+    "executionPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["defaultUser", "privilegedOperations", "bdfsOperations", "productBuilds", "publication", "approvalRequired"],
+      "properties": {
+        "defaultUser": { "const": "unprivileged" },
+        "privilegedOperations": { "const": "disabled" },
+        "bdfsOperations": { "const": "disabled" },
+        "productBuilds": { "const": "disabled" },
+        "publication": { "const": "disabled" },
+        "approvalRequired": { "const": true }
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["imageProvenance", "isolationTest", "networkTest", "resourceLimitTest", "teardownTest", "observedAt"],
+      "properties": {
+        "imageProvenance": { "enum": ["missing", "verified"] },
+        "isolationTest": { "enum": ["missing", "passed", "failed"] },
+        "networkTest": { "enum": ["missing", "passed", "failed"] },
+        "resourceLimitTest": { "enum": ["missing", "passed", "failed"] },
+        "teardownTest": { "enum": ["missing", "passed", "failed"] },
+        "observedAt": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
