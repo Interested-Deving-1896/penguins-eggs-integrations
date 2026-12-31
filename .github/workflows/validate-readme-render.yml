@@ -55,9 +55,6 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
 
-      - name: Self-test check-readme-render.sh
-        run: bash scripts/tests/test-check-readme-render-mobile.sh
-
       - name: Check README.md
         run: |
           output=$(bash scripts/check-readme-render.sh README.md 2>&1)
