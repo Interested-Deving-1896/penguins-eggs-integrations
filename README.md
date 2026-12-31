@@ -6,13 +6,26 @@
 
 
 <!-- AI:start:what-it-does -->
-_Description pending._
+A TypeScript integration library and plugin collection for extending Penguins-Eggs workflows. The repository contains reusable modules for distribution, decentralized storage, configuration management, build infrastructure, developer workflows, and packaging. The published package targets Node.js 20 or newer; see the implementation and validation notes below before treating any catalogue entry as an operationally supported integration.
 <!-- AI:end:what-it-does -->
 
 ## Architecture
 
 <!-- AI:start:architecture -->
-_Architecture documentation pending._
+The package exposes six public domain entry points, plus a root export that re-exports the supported API surface:
+
+| Domain | Public package subpath | Representative exports |
+|---|---|---|
+| Distribution | `penguins-eggs-integrations/distribution` | `LfsTracker`, `loadLfsConfig`, `saveLfsConfig`, `lfsAfterProduce`, `OpengistSharing` |
+| Decentralized | `penguins-eggs-integrations/decentralized` | `BrigPublisher`, `loadIpfsConfig`, `saveIpfsConfig`, `LfsIpfsSetup`, `IpgitRemote` |
+| Configuration management | `penguins-eggs-integrations/config-management` | `WardrobeMount`, `WardrobeBrowse`, `WardrobeMerge`, `WardrobeRead` |
+| Build infrastructure | `penguins-eggs-integrations/build-infra` | `StOutput`, `BtrfsSnapshot`, `btrfsBeforeProduce`, `btrfsAfterProduce` |
+| Developer workflow | `penguins-eggs-integrations/dev-workflow` | `generateWorkflows`, `ciWorkflow`, `releaseWorkflow`, `isoTestWorkflow` |
+| Packaging | `penguins-eggs-integrations/packaging` | `DirDownloader` |
+
+The root package entry point re-exports these domain APIs. The package export map and `src/index.ts` are the authoritative list of currently exported symbols. The [architecture overview](ARCHITECTURE.md), [integration specification](INTEGRATION-SPEC.md), and [project catalogue](PROJECT-CATALOG.md) provide broader design and inventory context.
+
+**Status distinction:** the catalogue and specification include candidate projects and proposed integration points. Listing a project or describing a proposed command does not mean that the external project is bundled, that the proposed command exists in Penguins-Eggs core, or that the integration has passed runtime qualification. Verify the actual exported API, implementation, configuration, and tests before relying on a capability.
 <!-- AI:end:architecture -->
 
 ## Install
@@ -35,7 +48,16 @@ cd penguins-eggs-integrations
 ## CI
 
 <!-- AI:start:ci -->
-_CI documentation pending._
+The package requires Node.js `>=20` and provides these local validation commands:
+
+```bash
+npm ci
+npm run build       # TypeScript compilation
+npm test            # Mocha suite (test/**/*.test.ts)
+npm run validate    # structural shell checks for plugin, test, and documentation files
+```
+
+`npm run validate` is a structural check; it is not a substitute for the TypeScript build or test suite. `npm run prepublishOnly` runs the build and tests. The exact jobs enabled in hosted CI are defined by the workflow files in `.github/workflows/`; skipped or conditional jobs should not be interpreted as passing runtime qualification.
 <!-- AI:end:ci -->
 
 ## Mirror chain
