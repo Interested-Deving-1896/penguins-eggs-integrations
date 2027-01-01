@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "penguins-eggs.produce-artifact-contract-inventory",
+  "domain": "artifact-provenance",
+  "maturity": "experimental",
+  "owner": "Interested-Deving-1896",
+  "license": "MIT",
+  "sourceGenerations": ["penguins-eggs-all-features"],
+  "targetGenerations": ["penguins-gui-v1"],
+  "directions": ["forward"],
+  "capabilities": [
+    {
+      "id": "remaster.iso-artifact-discovery",
+      "equivalence": "partial",
+      "notes": "The produce command exposes ISO production and optional derived outputs, but the inspected command source does not establish a stable, normalized artifact manifest contract."
+    },
+    {
+      "id": "remaster.artifact-provenance",
+      "equivalence": "partial",
+      "notes": "The command exposes optional SBOM/audit outputs and Incus/LXC export paths, but no unified result object was identified that binds all outputs to a run ID with kind, size, and SHA-256 evidence."
+    },
+    {
+      "id": "remaster.remote-publication",
+      "equivalence": "unavailable",
+      "notes": "The command includes explicit Incus publication flags and token input. Remote publication is a separately authorized host operation and is not part of a metadata bridge."
+    }
+  ],
+  "compatibility": {
+    "coreApi": "gme-adapter@1.0.0",
+    "sourceSchema": "penguins-eggs/all-features src/commands/produce.ts",
+    "targetSchema": "penguins-gui penguins/v1 result.schema.json"
+  },
+  "dependencies": [],
+  "transformations": [
+    {
+      "id": "produce-result-to-artifact-manifest",
+      "from": "produce command outputs and process result",
+      "to": "penguins/v1 artifact result array",
+      "semanticLoss": "unknown",
+      "notes": "A correct bridge requires runtime output discovery, safe path handling, artifact kind classification, run correlation, size and SHA-256 calculation, and a rule for partial/failing runs. Static command flags cannot prove which files were actually created."
+    }
+  ],
+  "safety": {
+    "discovery": "metadata-only",
+    "execution": "never",
+    "sideEffects": [],
+    "dryRun": true,
+    "rollback": "not-applicable"
+  },
+  "evidence": {
+    "tests": [
+      "test/gme-adapter/penguins-eggs-produce-artifact-contract.test.ts"
+    ],
+    "fixtures": [
+      "fixtures/gme/artifacts/penguins-eggs-produce-output.json"
+    ],
+    "documentation": [
+      "docs/GME.md"
+    ]
+  }
+}

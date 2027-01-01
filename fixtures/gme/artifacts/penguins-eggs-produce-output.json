@@ -1,0 +1,60 @@
+{
+  "source": {
+    "repository": "Interested-Deving-1896/penguins-eggs",
+    "ref": "all-features",
+    "command": "src/commands/produce.ts",
+    "observedFlags": {
+      "basename": "string",
+      "distrobuilder": "boolean",
+      "distrobuilder-type": ["incus", "lxc", "both"],
+      "distrobuilder-output": "string",
+      "sbom": "boolean",
+      "audit": "boolean",
+      "audit-output": "string",
+      "snapshot": "boolean",
+      "lfs": "boolean",
+      "ipfs": "boolean",
+      "publish-incus": "boolean",
+      "publish-incus-url": "string",
+      "publish-incus-token": "string",
+      "publish-incus-product": "string"
+    },
+    "observedImplementation": {
+      "usesFilesystemAndChildProcessAPIs": true,
+      "supportsRecoveryIsoDerivation": true,
+      "auditPipelineCanGenerateSbom": true,
+      "optionalAttestationUsesProvidedKeyPath": true,
+      "distrobuilderExportsIncusOrLxcImages": true,
+      "publishIncusIsAnExplicitRemotePublicationPath": true
+    }
+  },
+  "guiContractComparison": {
+    "eggsGuiProduceResult": {
+      "observedFields": ["exitCode"],
+      "artifactManifest": false
+    },
+    "penguinsGuiResult": {
+      "requires": ["artifacts"],
+      "artifactEvidenceMayInclude": ["kind", "path", "size", "sha256"]
+    }
+  },
+  "comparison": {
+    "produceOperationExists": true,
+    "artifactManifestEquivalence": false,
+    "artifactDiscoveryContract": "not-established",
+    "executionBridge": "not-proposed",
+    "notes": [
+      "The product command exposes multiple output and optional side-effect paths; an exit code alone is not sufficient to prove which artifacts were produced.",
+      "The inspected command source supports ISO production, optional recovery ISO derivation, audit/SBOM outputs, Incus/LXC export, and explicit remote publication flags.",
+      "The inspected GUI result contract requires artifact evidence, while the eggs-gui produce result observed in the earlier protocol inventory reports only an exit code.",
+      "This fixture records source-level flags and capabilities, not a verified runtime output manifest or successful build."
+    ]
+  },
+  "safety": {
+    "inspectionOnly": true,
+    "workflowDispatched": false,
+    "productRepositoryModified": false,
+    "secretsRead": false,
+    "publicationPerformed": false
+  }
+}

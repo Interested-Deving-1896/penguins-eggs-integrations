@@ -1,0 +1,57 @@
+{
+  "source": {
+    "repository": "Interested-Deving-1896/oa-tools",
+    "ref": "main",
+    "observedTree": {
+      "dedicatedPackageWorkflow": false,
+      "packagingDirectory": false,
+      "packageBuildScripts": false,
+      "sharedAutomationPaths": [
+        ".github/workflows/add-mirror-repo.yml",
+        ".github/workflows/dwarfs-pack-caller.yml",
+        ".github/workflows/import-repo.yml",
+        "scripts/mirror-rpm.sh",
+        "scripts/mirror-pypi.sh"
+      ]
+    }
+  },
+  "target": {
+    "repository": "Interested-Deving-1896/penguins-eggs",
+    "ref": "all-features",
+    "packageBuild": {
+      "workflow": ".github/workflows/0-build-publish-packages.yaml",
+      "trigger": "workflow_dispatch",
+      "observedBuildFamilies": ["alpine", "arch", "debian"],
+      "artifactUpload": true,
+      "signingInputs": ["GPG_SIGNING_KEY", "GPG_PASSPHRASE", "GPG_KEY_ID"],
+      "packagingRoots": [
+        "packaging/alpine/APKBUILD",
+        "packaging/arch/PKGBUILD",
+        "packaging/manjaro/PKGBUILD",
+        "packaging/rpm/penguins-eggs.spec",
+        "packaging/gentoo/overlay/app-misc/penguins-eggs/penguins-eggs-26.2.20.ebuild",
+        "packaging/chromiumos/overlay/app-misc/penguins-eggs/penguins-eggs-26.2.20.ebuild"
+      ]
+    },
+    "repositoryIndex": {
+      "workflow": ".github/workflows/1-reindex-repository.yaml",
+      "trigger": "workflow_dispatch",
+      "remoteHostAccess": "ssh-action",
+      "repositoryRoot": "/var/www/html/repos",
+      "observedFamilies": ["debian", "rpm", "arch", "manjaro"],
+      "signingInputs": ["GPG_SIGNING_KEY", "GPG_PASSPHRASE", "GPG_KEY_ID", "ALPINE_PUBLIC_KEY"],
+      "mutatesRemoteRepository": true
+    }
+  },
+  "comparison": {
+    "sharedAutomationIsProductParity": false,
+    "packageBuildEquivalent": false,
+    "repositoryIndexEquivalent": false,
+    "notes": [
+      "The shared mirror scripts and general repository automation paths are not evidence of equivalent product package-build or repository-indexing contracts.",
+      "The inspected oa-tools main tree has no dedicated packaging directory or corresponding package-build/reindex workflow.",
+      "The target package build workflow creates package artifacts and consumes signing inputs.",
+      "The target reindex workflow connects to a remote host and mutates package repository metadata; this is not a metadata-only or safe-to-port operation."
+    ]
+  }
+}
