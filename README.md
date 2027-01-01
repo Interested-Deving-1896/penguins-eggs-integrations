@@ -20,13 +20,26 @@ and its [non-activating example](examples/integration-manifest.example.json). A 
 ## Architecture
 
 <!-- AI:start:architecture -->
-The repository provides optional integration adapters across six domains: distribution, decentralized distribution, configuration management, build infrastructure, development workflow, and packaging.
+The package exposes six integration-domain entry points, plus a root entry point that re-exports their supported public API:
 
-It also exports a reusable GME planning library for the independent first-party generation consumers:
+| Domain | Public package subpath | Representative exports |
+|---|---|---|
+| Distribution | `penguins-eggs-integrations/distribution` | `LfsTracker`, `loadLfsConfig`, `saveLfsConfig`, `lfsAfterProduce`, `OpengistSharing` |
+| Decentralized | `penguins-eggs-integrations/decentralized` | `BrigPublisher`, `loadIpfsConfig`, `saveIpfsConfig`, `LfsIpfsSetup`, `IpgitRemote` |
+| Configuration management | `penguins-eggs-integrations/config-management` | `WardrobeMount`, `WardrobeBrowse`, `WardrobeMerge`, `WardrobeRead` |
+| Build infrastructure | `penguins-eggs-integrations/build-infra` | `StOutput`, `BtrfsSnapshot`, `btrfsBeforeProduce`, `btrfsAfterProduce` |
+| Developer workflow | `penguins-eggs-integrations/dev-workflow` | `generateWorkflows`, `ciWorkflow`, `releaseWorkflow`, `isoTestWorkflow` |
+| Packaging | `penguins-eggs-integrations/packaging` | `DirDownloader` |
+
+The package also exports the reusable GME planner and declarative adapter-registration bridge through `penguins-eggs-integrations/gme` and `penguins-eggs-integrations/gme-adapter`. The root package entry point re-exports these APIs. The `exports` map in [package.json](package.json) and [src/index.ts](src/index.ts) are authoritative for public package paths and symbols.
+
+The repository provides a reusable GME planning library for the independent first-party generation consumers:
 - [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs)
 - [oa-tools](https://github.com/Interested-Deving-1896/oa-tools)
 
 GME validates versioned adapter descriptors, discovers generation-compatible capabilities, and creates deterministic migration/back-port plans. It does not execute adapters or modify repositories. Product hosts retain migration authorization, conflict policy, workspace writes, rollback, and final validation. See [GME documentation](docs/GME.md).
+
+**Implementation status:** catalogue entries and proposed integration points are not proof of runtime support. A listed project is not necessarily bundled, installed, invoked by Penguins-Eggs core, or qualified for production use. Verify the exported API, implementation, configuration, and tests before relying on a capability.
 <!-- AI:end:architecture -->
 
 ## Install
@@ -52,7 +65,17 @@ The registration validator checks declarative metadata only; it never imports or
 ## CI
 
 <!-- AI:start:ci -->
-Run `npm run build`, `npm test`, or the focused `npm run test:gme`.
+The package requires Node.js `>=20`. From a clean checkout, run:
+
+```bash
+npm ci
+npm run build       # TypeScript compilation
+npm test            # Mocha test suite
+npm run test:gme    # Focused GME and adapter-contract tests
+npm run validate    # Structural shell validation
+```
+
+`npm run validate` is a structural check, not a substitute for the TypeScript build or test suite. `npm run prepublishOnly` runs the build and tests. Hosted checks and their conditional/skipped jobs are defined in `.github/workflows/`; a skipped job is not runtime qualification.
 <!-- AI:end:ci -->
 
 ## Mirror chain

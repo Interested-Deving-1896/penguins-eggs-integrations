@@ -47,10 +47,11 @@ jobs:
     name: Check README.md
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Only run on push or manual dispatch with no repos specified
+    # Run the local README check for push and pull-request events, or a local manual dispatch.
     if: >
       !contains(github.event.head_commit.message, '[skip ci]') && (
         github.event_name == 'push' ||
+        github.event_name == 'pull_request' ||
         (github.event_name == 'workflow_dispatch' &&
          inputs.repos == '' && inputs.osp_bound != true)
       )
