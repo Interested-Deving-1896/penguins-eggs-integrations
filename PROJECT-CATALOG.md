@@ -62,3 +62,26 @@ All 31 projects integrated with Penguins-Eggs, organized by domain.
 | dominiksalvet/gitpack | Git-based package manager (POSIX shell) | Shell | 112 | https://github.com/dominiksalvet/gitpack |
 | RaduAnPlay/Github-paser | Bash script to download GitHub releases | Shell | 1 | https://github.com/RaduAnPlay/Github-paser |
 | Alex313031/github-directory-downloader | Download subdirectories from GitHub repos | TypeScript | 3 | https://github.com/Alex313031/github-directory-downloader |
+
+
+## Independently Maintained Penguins-Eggs Companion Projects
+
+The following 13 repositories are part of the wider Penguins-eggs ecosystem but remain independent projects. Their registration is inventory-only: it does not imply plugin activation, runtime dependencies, vendoring, automatic installation or execution. See [COMPANION-PROJECTS.md](COMPANION-PROJECTS.md) and the machine-readable [companion project registry](config/companion-projects.json) for descriptions, pinned inspection revisions and security boundaries.
+
+| Project | Domain | Relationship |
+|---|---|---|
+| [penguins-packs](https://github.com/Interested-Deving-1896/penguins-packs) | Packaging | Native distribution package build workflows |
+| [penguins-secrets](https://github.com/Interested-Deving-1896/penguins-secrets) | Security | Standalone encrypted local secrets-volume utility; contents never enter integrations |
+| [perrisbrewery](https://github.com/Interested-Deving-1896/perrisbrewery) | Packaging | Debian package builder and maintainer-script tooling |
+| [get-eggs](https://github.com/Interested-Deving-1896/get-eggs) | Installation | User-invoked bootstrap installer |
+| [penguins-tailor](https://github.com/Interested-Deving-1896/penguins-tailor) | Configuration | Wardrobe/costume CLI consumer and applier |
+| [DeepInfer](https://github.com/Interested-Deving-1896/DeepInfer) | Optional AI/compute | External inference candidate; not a default dependency |
+| [penguins-chef](https://github.com/Interested-Deving-1896/penguins-chef) | Provisioning | Recipe-driven system composition and customization |
+| [terminal-system](https://github.com/Interested-Deving-1896/terminal-system) | Developer tooling | Operator-invoked AI-assisted terminal |
+| [forge](https://github.com/Interested-Deving-1896/forge) | Developer tooling | Project/tool collection; integration contract pending review |
+| [penguins-wardrobe](https://github.com/Interested-Deving-1896/penguins-wardrobe) | Configuration data | Versioned costumes, accessories and sysroot content |
+| [penguins-blog](https://github.com/Interested-Deving-1896/penguins-blog) | Documentation | Documentation and blog content |
+| [penguins-census](https://github.com/Interested-Deving-1896/penguins-census) | Community service | Privacy-sensitive, explicitly opt-in telemetry service |
+| [penguins-gui](https://github.com/Interested-Deving-1896/penguins-gui) | User interface | Independent desktop client of the public eggs CLI |
+
+The existing 31-project third-party catalogue above is unchanged; companion repositories are tracked separately to preserve ownership and versioning boundaries.

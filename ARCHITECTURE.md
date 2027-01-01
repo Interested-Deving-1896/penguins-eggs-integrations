@@ -226,3 +226,25 @@ eggs wardrobe get <repo-url>/path/to/costume
 - gogs as private ISO registry
 - opengist for config snippet sharing
 - giftless as production LFS server
+
+
+---
+
+## Companion Project Layer (13 independently maintained repositories)
+
+In addition to the 31 third-party projects described in the six domains above, the ecosystem has 13 companion repositories maintained independently under `Interested-Deving-1896`. They are registered in [COMPANION-PROJECTS.md](COMPANION-PROJECTS.md) and `config/companion-projects.json`.
+
+This is a **companion-project inventory layer**, not a seventh executable plugin domain. It covers:
+
+- Packaging and bootstrap: `penguins-packs`, `perrisbrewery`, `get-eggs`
+- Configuration data and provisioning: `penguins-wardrobe`, `penguins-tailor`, `penguins-chef`
+- Operator and desktop UX: `terminal-system`, `penguins-gui`, `forge`
+- Security and community services: `penguins-secrets`, `penguins-census`
+- Optional inference: `DeepInfer`
+- Documentation: `penguins-blog`
+
+### Ownership and execution boundary
+
+Each companion repository retains its own Git history, releases, CI, maintainers and source of truth. Registration does not install, load, invoke, publish or deploy any companion project and does not create an implicit runtime dependency. Any future adapter must be separately approved against a versioned host contract, compatibility policy, security review and tests. System-changing operations require explicit operator approval; secrets are never ingested; telemetry remains opt-in; inference remains optional. The exact inspected commits are pinned in the machine-readable inventory for reproducible review.
+
+The companion registry is intentionally distinct from the future authoritative runtime manifest. Runtime discovery and activation remain governed by the architecture decisions in [issue #18](https://github.com/Interested-Deving-1896/penguins-eggs-integrations/issues/18).

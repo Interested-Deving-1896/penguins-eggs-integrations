@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/master/schemas/companion-projects.schema.json",
+  "title": "Penguins-eggs Companion Project Registry",
+  "description": "Inventory metadata only. This schema does not activate, install, load or execute projects.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_kind",
+    "activation",
+    "policy",
+    "projects"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "registry_kind": {
+      "type": "string",
+      "const": "companion-project-catalog"
+    },
+    "activation": {
+      "type": "string",
+      "const": "none"
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repositories_are_independently_versioned",
+        "preserve_repository_history",
+        "no_vendoring_or_history_flattening",
+        "no_automatic_installation_or_execution",
+        "no_implicit_runtime_dependency",
+        "secrets_must_not_be_collected_or_exported",
+        "telemetry_requires_explicit_opt_in",
+        "upstream_pieroproietti_writes_prohibited"
+      ],
+      "properties": {
+        "repositories_are_independently_versioned": {
+          "const": true
+        },
+        "preserve_repository_history": {
+          "const": true
+        },
+        "no_vendoring_or_history_flattening": {
+          "const": true
+        },
+        "no_automatic_installation_or_execution": {
+          "const": true
+        },
+        "no_implicit_runtime_dependency": {
+          "const": true
+        },
+        "secrets_must_not_be_collected_or_exported": {
+          "const": true
+        },
+        "telemetry_requires_explicit_opt_in": {
+          "const": true
+        },
+        "upstream_pieroproietti_writes_prohibited": {
+          "const": true
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 13,
+      "items": {
+        "$ref": "#/$defs/project"
+      }
+    }
+  },
+  "$defs": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "repository",
+        "url",
+        "default_branch",
+        "pinned_revision",
+        "role",
+        "integration_mode",
+        "status",
+        "summary",
+        "boundary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^Interested-Deving-1896/[A-Za-z0-9._-]+$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/Interested-Deving-1896/"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pinned_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integration_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "catalogued-not-integrated",
+            "catalogued-security-review-required",
+            "catalogued-contract-review-required",
+            "catalogued-hardware-and-license-review-required",
+            "catalogued-purpose-review-required",
+            "catalogued-data-contract-review-required",
+            "catalogued-privacy-review-required"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

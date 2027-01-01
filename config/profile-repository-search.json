@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "registry_kind": "github-profile-search-snapshot",
+  "snapshot_date": "2026-12-03",
+  "source": {
+    "owner": "Interested-Deving-1896",
+    "query": "user:Interested-Deving-1896 Penguins-eggs",
+    "url": "https://github.com/Interested-Deving-1896?tab=repositories&q=Penguins-eggs&type=&language=&sort=",
+    "results_returned": 24,
+    "page_2_results": 0
+  },
+  "policy": {
+    "discovery_only": true,
+    "registration_does_not_activate_or_install": true,
+    "preserve_repository_history_and_ownership": true,
+    "no_automatic_runtime_dependency": true,
+    "upstream_pieroproietti_writes_prohibited": true
+  },
+  "excluded": [
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-integrations",
+      "reason": "This repository is the catalogue host itself; it is not listed as its own companion."
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs",
+      "default_branch": "all-features",
+      "classification": "legacy-core-generation",
+      "catalogue_state": "core-generation",
+      "review_note": "Legacy TypeScript/oclif generation; All-features is the preservation baseline. Keep its application and history in the legacy repository."
+    },
+    {
+      "repository": "Interested-Deving-1896/Penguins-Eggs-Suite",
+      "url": "https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite",
+      "default_branch": "main",
+      "classification": "suite-control-plane",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "README currently identifies it as the Penguins-eggs Control Plane; repository appears early-stage and needs architecture/source inspection."
+    },
+    {
+      "repository": "Interested-Deving-1896/basket",
+      "url": "https://github.com/Interested-Deving-1896/basket",
+      "default_branch": "main",
+      "classification": "artifact-download-and-hosting",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "README describes a customized tiny file manager/download site for Penguins-eggs artifacts; inspect upstream licensing and download/counting behavior."
+    },
+    {
+      "repository": "Interested-Deving-1896/eggs-ai",
+      "url": "https://github.com/Interested-Deving-1896/eggs-ai",
+      "default_branch": "main",
+      "classification": "identity-and-purpose-review",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Repository README title and clone instructions identify immutable-linux-framework rather than eggs-ai; do not assume identity or integrate until repository purpose is reconciled."
+    },
+    {
+      "repository": "Interested-Deving-1896/eggs-of-deno",
+      "url": "https://github.com/Interested-Deving-1896/eggs-of-deno",
+      "default_branch": "main",
+      "classification": "experimental-generation",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "README describes an experimental Deno rewrite of Penguins-eggs; preserve as a distinct experiment and assess generation compatibility."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-pivot",
+      "url": "https://github.com/Interested-Deving-1896/penguins-pivot",
+      "default_branch": "main",
+      "classification": "purpose-review",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Repository name matches the profile search; inspect README, source, license and relationship before assigning an integration contract."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-audit",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-audit",
+      "default_branch": "master",
+      "classification": "audit-and-quality",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Audit-oriented repository candidate; inspect actual checks, reports, data handling and whether it targets legacy or current generation."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-prefix",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-prefix",
+      "default_branch": "main",
+      "classification": "purpose-review",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Repository name suggests a Penguins-eggs prefix-related component; inspect source and interface before defining its role."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-repo",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
+      "default_branch": "main",
+      "classification": "package-repository-and-distribution",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Likely package/repository distribution infrastructure based on repository name; inspect publishing, signing, retention and supported package formats."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-ppa",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
+      "default_branch": "master",
+      "classification": "package-archive",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "PPA repository candidate; inspect package source, signing, release automation and relationship to penguins-eggs-repo."
+    },
+    {
+      "repository": "Interested-Deving-1896/denos-eggs",
+      "url": "https://github.com/Interested-Deving-1896/denos-eggs",
+      "default_branch": "main",
+      "classification": "alternate-runtime-generation",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Name indicates a Deno-based eggs project; inspect README and code to establish whether it overlaps with eggs-of-deno or is a distinct generation."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-stage3",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-stage3",
+      "default_branch": "main",
+      "classification": "build-stage-or-generation",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Stage3 project candidate; inspect build lifecycle, artifacts, consumers and relation to the core before integration."
+    },
+    {
+      "repository": "Interested-Deving-1896/eggs-gui",
+      "url": "https://github.com/Interested-Deving-1896/eggs-gui",
+      "default_branch": "master",
+      "classification": "desktop-user-interface",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Separate GUI repository from penguins-gui; inspect whether it is a predecessor, alternative, fork or distinct frontend."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-distrobuilder",
+      "url": "https://github.com/Interested-Deving-1896/penguins-distrobuilder",
+      "default_branch": "main",
+      "classification": "distribution-build-engine",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Distribution builder candidate; inspect supported distros, build contracts, privileged operations and overlap with core remastering."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-blog",
+      "url": "https://github.com/Interested-Deving-1896/penguins-blog",
+      "default_branch": "master",
+      "classification": "documentation-and-publication",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered in the 13-project companion inventory; retain its independent documentation lifecycle."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-book",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-book",
+      "default_branch": "main",
+      "classification": "documentation-book-and-automation",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "Book/documentation repository with synchronization workflows; keep book content separate from runtime code and review automation permissions."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-over-the-air",
+      "url": "https://github.com/Interested-Deving-1896/penguins-over-the-air",
+      "default_branch": "main",
+      "classification": "over-the-air-update",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "OTA project candidate; inspect update trust, signing, rollback, transport and device authorization before any runtime connection."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-recovery",
+      "url": "https://github.com/Interested-Deving-1896/penguins-recovery",
+      "default_branch": "main",
+      "classification": "system-recovery",
+      "catalogue_state": "new-review-candidate",
+      "review_note": "README describes modular recovery builders for Debian, Arch and UKI, with recovery tooling and a GUI; system-changing behavior requires explicit review."
+    },
+    {
+      "repository": "Interested-Deving-1896/get-eggs",
+      "url": "https://github.com/Interested-Deving-1896/get-eggs",
+      "default_branch": "main",
+      "classification": "bootstrap-installer",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered; user-invoked installation only, with privilege and rollback review."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-chef",
+      "url": "https://github.com/Interested-Deving-1896/penguins-chef",
+      "default_branch": "main",
+      "classification": "recipe-driven-provisioning",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered; keep recipes declarative, validated, dry-run capable and explicitly approved before host mutation."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-packs",
+      "url": "https://github.com/Interested-Deving-1896/penguins-packs",
+      "default_branch": "master",
+      "classification": "distribution-packaging",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered; package build and release workflows remain separately operated."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-census",
+      "url": "https://github.com/Interested-Deving-1896/penguins-census",
+      "default_branch": "main",
+      "classification": "community-telemetry",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered; telemetry remains disabled unless separately approved and explicitly opted into."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-gui",
+      "url": "https://github.com/Interested-Deving-1896/penguins-gui",
+      "default_branch": "main",
+      "classification": "desktop-user-interface",
+      "catalogue_state": "already-in-companion-registry",
+      "review_note": "Already registered as an independent CLI client; keep distinct from eggs-gui until their relationship is established."
+    }
+  ]
+}

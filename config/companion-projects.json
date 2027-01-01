@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "registry_kind": "companion-project-catalog",
+  "activation": "none",
+  "policy": {
+    "repositories_are_independently_versioned": true,
+    "preserve_repository_history": true,
+    "no_vendoring_or_history_flattening": true,
+    "no_automatic_installation_or_execution": true,
+    "no_implicit_runtime_dependency": true,
+    "secrets_must_not_be_collected_or_exported": true,
+    "telemetry_requires_explicit_opt_in": true,
+    "upstream_pieroproietti_writes_prohibited": true
+  },
+  "projects": [
+    {
+      "id": "penguins-packs",
+      "repository": "Interested-Deving-1896/penguins-packs",
+      "url": "https://github.com/Interested-Deving-1896/penguins-packs",
+      "default_branch": "master",
+      "pinned_revision": "38483b7b6dbca5037e71840a891c906ac6f303e2",
+      "role": "distribution-packaging",
+      "integration_mode": "external-build-and-packaging-tool",
+      "status": "catalogued-not-integrated",
+      "summary": "Builds native penguins-eggs packages for Arch/AUR, AlmaLinux/RockyLinux, Fedora, Manjaro, openmamba and openSUSE.",
+      "boundary": "Packaging and release workflows remain owned by this repository; no package publishing is enabled by this catalogue."
+    },
+    {
+      "id": "penguins-secrets",
+      "repository": "Interested-Deving-1896/penguins-secrets",
+      "url": "https://github.com/Interested-Deving-1896/penguins-secrets",
+      "default_branch": "main",
+      "pinned_revision": "d07d1ba37f2f2a094201af53ebcc882aa4033325",
+      "role": "local-secrets-vault",
+      "integration_mode": "standalone-security-tool",
+      "status": "catalogued-security-review-required",
+      "summary": "Go s4 utility for creating, mounting, unmounting and backing up an encrypted LUKS/FAT secrets volume.",
+      "boundary": "Never read, copy, log, index, transmit or expose vault contents, keys, passphrases or secret files to eggs, integrations, CI or AI agents."
+    },
+    {
+      "id": "perrisbrewery",
+      "repository": "Interested-Deving-1896/perrisbrewery",
+      "url": "https://github.com/Interested-Deving-1896/perrisbrewery",
+      "default_branch": "main",
+      "pinned_revision": "185ba4aa8e522b74bfdd4f9479b88c4bf470781c",
+      "role": "debian-package-builder",
+      "integration_mode": "developer-packaging-helper",
+      "status": "catalogued-not-integrated",
+      "summary": "oclif-oriented tooling to generate Debian packages with maintainer scripts, control metadata and manpages.",
+      "boundary": "Use as a separately invoked packaging helper only after command, template and maintainer-script review."
+    },
+    {
+      "id": "get-eggs",
+      "repository": "Interested-Deving-1896/get-eggs",
+      "url": "https://github.com/Interested-Deving-1896/get-eggs",
+      "default_branch": "main",
+      "pinned_revision": "bdb072bc0a168f0397ea4fc8693d2fdac334ac1d",
+      "role": "bootstrap-installer",
+      "integration_mode": "user-invoked-installation-tool",
+      "status": "catalogued-not-integrated",
+      "summary": "Installs penguins-eggs and configures it through a single-command bootstrap flow, with distribution-specific support scripts.",
+      "boundary": "Installation changes require explicit user invocation, privilege review, signature/checksum validation and clear rollback behavior."
+    },
+    {
+      "id": "penguins-tailor",
+      "repository": "Interested-Deving-1896/penguins-tailor",
+      "url": "https://github.com/Interested-Deving-1896/penguins-tailor",
+      "default_branch": "main",
+      "pinned_revision": "d5d5d663e33d3566e0987d3a6560e570a9537fdf",
+      "role": "wardrobe-configuration-cli",
+      "integration_mode": "standalone-cli-consumer",
+      "status": "catalogued-contract-review-required",
+      "summary": "Go CLI to fetch, list, inspect, build and apply wardrobe costumes and system configuration; includes dry-run support.",
+      "boundary": "Treat wardrobe data as declarative input; applying a costume is privileged host mutation and must remain explicit, reviewable and dry-run capable."
+    },
+    {
+      "id": "DeepInfer",
+      "repository": "Interested-Deving-1896/DeepInfer",
+      "url": "https://github.com/Interested-Deving-1896/DeepInfer",
+      "default_branch": "main",
+      "pinned_revision": "774ce244b87cc0eb8d4b94ab9f5de2ab22049f01",
+      "role": "large-model-inference-framework",
+      "integration_mode": "optional-external-inference-backend-candidate",
+      "status": "catalogued-hardware-and-license-review-required",
+      "summary": "High-performance DeepSeek model inference framework; README lists NVIDIA SM100 and Huawei Ascend 950 support and Linux/CUDA/CANN prerequisites.",
+      "boundary": "Not a default dependency or presumed local inference engine; require hardware/runtime compatibility, model licensing, resource isolation and explicit operator configuration."
+    },
+    {
+      "id": "penguins-chef",
+      "repository": "Interested-Deving-1896/penguins-chef",
+      "url": "https://github.com/Interested-Deving-1896/penguins-chef",
+      "default_branch": "main",
+      "pinned_revision": "02537502a73fd431130fc949946c70c43a2e3183",
+      "role": "recipe-driven-system-provisioning",
+      "integration_mode": "standalone-provisioning-cli",
+      "status": "catalogued-contract-review-required",
+      "summary": "Go tool for composing minimal Linux systems through modular recipes, packages, sysroot overlays and costumes; supports dry-run.",
+      "boundary": "Recipe execution can install packages and alter target systems; require validated recipes, explicit privilege and dry-run/plan review."
+    },
+    {
+      "id": "terminal-system",
+      "repository": "Interested-Deving-1896/terminal-system",
+      "url": "https://github.com/Interested-Deving-1896/terminal-system",
+      "default_branch": "main",
+      "pinned_revision": "25a1543814889a08de243602517a5e0b535fbbe1",
+      "role": "developer-terminal-tool",
+      "integration_mode": "operator-invoked-development-tool",
+      "status": "catalogued-not-integrated",
+      "summary": "AI-assisted two-pane tmux terminal for coding agents, with shell utilities and smoke tests.",
+      "boundary": "Developer workstation tool only; do not invoke agent commands or shell actions automatically from eggs runtime."
+    },
+    {
+      "id": "forge",
+      "repository": "Interested-Deving-1896/forge",
+      "url": "https://github.com/Interested-Deving-1896/forge",
+      "default_branch": "main",
+      "pinned_revision": "8d473577e00fc14797d980e6a354b46b8dc83234",
+      "role": "developer-project-toolbox",
+      "integration_mode": "inventory-only",
+      "status": "catalogued-purpose-review-required",
+      "summary": "Repository description identifies it as a project collection; current tree contains distro/package and Git helper scripts.",
+      "boundary": "Purpose and supported interfaces are not sufficiently documented to define an executable integration; retain as an inventory entry pending owner clarification and code review."
+    },
+    {
+      "id": "penguins-wardrobe",
+      "repository": "Interested-Deving-1896/penguins-wardrobe",
+      "url": "https://github.com/Interested-Deving-1896/penguins-wardrobe",
+      "default_branch": "main",
+      "pinned_revision": "6e751b299307724025d53fd022fef7865f6da67c",
+      "role": "costume-and-accessory-data",
+      "integration_mode": "versioned-content-source",
+      "status": "catalogued-data-contract-review-required",
+      "summary": "Versioned YAML wardrobes containing costumes, accessories, package selections, configuration and sysroot content for Linux customization.",
+      "boundary": "Treat repository contents as untrusted declarative data; pin revisions and validate paths, package names and scripts before applying."
+    },
+    {
+      "id": "penguins-blog",
+      "repository": "Interested-Deving-1896/penguins-blog",
+      "url": "https://github.com/Interested-Deving-1896/penguins-blog",
+      "default_branch": "master",
+      "pinned_revision": "75abad00f89d24d8dea3fef1fb6ea3f91009c036",
+      "role": "documentation-and-community-publication",
+      "integration_mode": "documentation-site",
+      "status": "catalogued-not-integrated",
+      "summary": "Penguins-eggs documentation and blog content repository.",
+      "boundary": "Documentation/content relationship only; no runtime dependency."
+    },
+    {
+      "id": "penguins-census",
+      "repository": "Interested-Deving-1896/penguins-census",
+      "url": "https://github.com/Interested-Deving-1896/penguins-census",
+      "default_branch": "main",
+      "pinned_revision": "6d0951089bde81778ea0f06283f44fa8f2a28d03",
+      "role": "anonymous-usage-telemetry-service",
+      "integration_mode": "opt-in-external-service",
+      "status": "catalogued-privacy-review-required",
+      "summary": "Telemetry server and dashboard for aggregated penguins-eggs remaster/sysinstall usage; README describes local salted machine-id hashing and no IP logging.",
+      "boundary": "Telemetry must be disabled by default unless separately approved; disclose payload, retention and endpoints, preserve local inspectability and obtain informed opt-in. Community profiles are separate from telemetry."
+    },
+    {
+      "id": "penguins-gui",
+      "repository": "Interested-Deving-1896/penguins-gui",
+      "url": "https://github.com/Interested-Deving-1896/penguins-gui",
+      "default_branch": "main",
+      "pinned_revision": "795f5b18ee5b6db919c79a249e0f164f253e59d9",
+      "role": "desktop-user-interface",
+      "integration_mode": "independent-cli-client",
+      "status": "catalogued-contract-review-required",
+      "summary": "Independent Go/Fyne Linux desktop GUI consuming the public eggs CLI and optional Chef/community services.",
+      "boundary": "Keep GUI independent from eggs internals; integrations should use documented CLI/protocol contracts and explicit privilege prompts."
+    }
+  ]
+}
