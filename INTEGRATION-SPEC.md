@@ -23,7 +23,7 @@ lfs:
   enabled: true
   remote: origin
   server: https://lfs.example.com  # giftless endpoint
-  auto_push: true
+  auto_push: false  # network publication is a separate explicit opt-in
   track_patterns:
     - "*.iso"
     - "*.img"
@@ -40,7 +40,7 @@ eggs produce --lfs --remote myremote  # specify remote
 2. After ISO production, run:
    - `git lfs track "*.iso"` (if not already)
    - `git add -A && git commit -m "eggs: <distro> <version> <date>"`
-   - `git push <remote>` (if auto_push)
+   - `git push <remote>` only when auto_push is explicitly enabled; default is false
 3. Support giftless server config for cloud backends (S3/GCS/Azure)
 4. Support lfs-test-server for local development
 

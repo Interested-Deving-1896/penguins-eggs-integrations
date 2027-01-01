@@ -18,7 +18,9 @@ const DEFAULT_CONFIG: ILfsConfig = {
   enabled: false,
   remote: 'origin',
   server: '',
-  auto_push: true,
+  // Publication is a separate opt-in. Enabling local LFS tracking must not
+  // silently authorize a network write.
+  auto_push: false,
   track_patterns: ['*.iso', '*.img'],
 }
 
