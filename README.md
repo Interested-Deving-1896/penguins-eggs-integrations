@@ -1,96 +1,91 @@
-[update-readmes]   Mode: rewrite — migrating to template structure...
 # penguins-eggs-integrations
 
-[![Built with Ona](https://ona.com/build-with-ona.svg)](https://app.ona.com/#https://github.com/Interested-Deving-1896/penguins-eggs-integrations) [![KDE Eco](https://img.shields.io/badge/KDE%20Eco-certified-brightgreen?logo=kde&logoColor=white&style=flat-square)](https://eco.kde.org/) [![Blue Angel](https://img.shields.io/badge/Blue%20Angel-DE--UZ%20215-0055a4?style=flat-square)](https://www.blauer-engel.de/en/certification/criteria)
+A TypeScript integration library and companion configuration for extending Penguins-Eggs across six domains. The integration specification tracks a wider target of 31 related projects; that target inventory must not be confused with 31 production-ready or automatically activated adapters.
 
+## What this repository provides
 
+The package exposes opt-in modules. Exporting a class or hook does not install it into Penguins-Eggs, run it during ISO production, enable a daemon, or authorize network publication. A downstream Penguins-Eggs change must deliberately call the relevant hook and provide its execution adapter.
 
-<!-- AI:start:what-it-does -->
-_Description pending._
-<!-- AI:end:what-it-does -->
+| Domain | Current public API / repository assets |
+|---|---|
+| Distribution | `LfsTracker`, `lfsAfterProduce`, `OpengistSharing`; Gogs/Giftless deployment assets |
+| Decentralized distribution | `BrigPublisher`, `LfsIpfsSetup`, `IpgitRemote`, IPFS mirror scripts |
+| Configuration management | `WardrobeMount`, `WardrobeBrowse`, `WardrobeMerge`, `WardrobeRead` |
+| Build infrastructure | `StOutput`, `BtrfsSnapshot`, explicit pre/post-produce hooks |
+| Development workflow | TypeScript workflow definitions and workflow generation |
+| Packaging | `DirDownloader`, GitPack installer and release-downloader assets |
 
-## Architecture
+The exact project inventory, intended interfaces and acceptance criteria are in [INTEGRATION-SPEC.md](INTEGRATION-SPEC.md). Some entries remain planned, experimental, documentation-only, or dependent on external services. Review the source and tests for a component's actual behavior before enabling it.
 
-<!-- AI:start:architecture -->
-_Architecture documentation pending._
-<!-- AI:end:architecture -->
+## Requirements
 
-## Install
+- Node.js 20 or newer
+- npm
+- External tools only when the corresponding adapter is deliberately used (for example Git LFS, Brig/IPFS, Btrfs utilities, OpenSSL or System Transparency tools)
 
-<!-- Add installation instructions here. This section is yours — the AI will not modify it. -->
+## Build and test
+
+From this repository:
 
 ```bash
-git clone https://github.com/Interested-Deving-1896/penguins-eggs-integrations.git
-cd penguins-eggs-integrations
+npm ci
+npm run build
+npm test
+npm run validate
 ```
 
-## Usage
+The CLI is available after the package build:
 
-<!-- Add usage examples here. This section is yours — the AI will not modify it. -->
+```bash
+node bin/cli.js info
+node bin/cli.js validate
+node bin/cli.js generate-workflows .github/workflows
+```
 
-## Configuration
+The workflow-generation command writes files into the selected directory. Review its output before committing or enabling generated workflows.
 
-<!-- Document configuration options here. This section is yours — the AI will not modify it. -->
+## Importing the library
+
+```ts
+import { LfsTracker } from 'penguins-eggs-integrations/distribution'
+import { BrigPublisher } from 'penguins-eggs-integrations/decentralized'
+import { WardrobeRead } from 'penguins-eggs-integrations/config-management'
+import { StOutput, BtrfsSnapshot } from 'penguins-eggs-integrations/build-infra'
+import { generateWorkflows } from 'penguins-eggs-integrations/dev-workflow'
+import { DirDownloader } from 'penguins-eggs-integrations/packaging'
+```
+
+Use the smallest required module and supply the execution adapter explicitly. Do not assume that importing the package activates a feature.
+
+## Safety and activation boundaries
+
+- **Git LFS:** tracking is disabled by default. Automatic remote publication is separately disabled by default. A caller must explicitly enable tracking; pushing requires a separate explicit configuration decision.
+- **IPFS/Brig:** the integration and automatic publication both default to disabled. Explicit Brig publication requires `enabled: true`; actual use still requires a running, configured Brig/IPFS service and review of the remote and pinning destinations.
+- **LFS-IPFS:** repository configuration and global Git configuration are separate explicit operations. The `verify()` helper is a read-only readiness check; it does not perform a test push or pull.
+- **Btrfs snapshots:** snapshot creation and deletion can require root privileges and alter filesystem state. Do not run these operations on a host or recovery target without a separately reviewed plan and backup. The rollback helper only prepares a separate snapshot; it does not switch the active root.
+- **System Transparency output:** ISO mounting, signing and packaging require a controlled builder and careful signing-key custody. Do not use production signing keys in ordinary CI.
+- **External services and publication:** IPFS, Gogs, Git LFS, pinning services and remote repositories are not contacted by tests. Enable external writes only after reviewing credentials, destination, retention and rollback behavior.
+
+The test suite uses mocks for privileged and network-facing commands. Passing tests do not prove compatibility with a real distro image, daemon, filesystem, signing infrastructure or remote service.
+
+## Development and change policy
+
+Changes are developed in reviewable branches and pull requests. Keep companion repositories independent unless an explicit downstream integration is implemented and tested. Do not push to the upstream `pieroproietti` repositories until the generational and All-features work is fully merged and separately authorized.
 
 ## CI
 
-<!-- AI:start:ci -->
-_CI documentation pending._
-<!-- AI:end:ci -->
+The repository's GitHub Actions validate the TypeScript build and Mocha tests, lint workflow/configuration YAML, validate workflow schemas, check pinned action references and run the dependency audit. The dependency audit is intended to fail on any reported vulnerability.
 
 ## Mirror chain
 
-<!-- AI:start:mirror-chain -->
-This repo is maintained in [`Interested-Deving-1896/penguins-eggs-integrations`](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) and mirrored through:
+This repository is maintained in [Interested-Deving-1896/penguins-eggs-integrations](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) and mirrored downstream:
 
 ```
-Interested-Deving-1896/penguins-eggs-integrations  ──►  OpenOS-Project-OSP/penguins-eggs-integrations  ──►  OpenOS-Project-Ecosystem-OOC/penguins-eggs-integrations
+Interested-Deving-1896/penguins-eggs-integrations
+  -> OpenOS-Project-OSP/penguins-eggs-integrations
+  -> OpenOS-Project-Ecosystem-OOC/penguins-eggs-integrations
 ```
-
-Changes flow downstream automatically via the hourly mirror chain in
-[`fork-sync-all`](https://github.com/Interested-Deving-1896/fork-sync-all).
-Direct commits to OSP or OOC are detected and opened as PRs back to `Interested-Deving-1896`.
-<!-- AI:end:mirror-chain -->
-
-## Contributors
-
-<!-- AI:start:contributors -->
-| Contributor | Commits |
-|---|---|
-| [@Interested-Deving-1896](https://github.com/Interested-Deving-1896) | 133 |
-<!-- AI:end:contributors -->
-
-## Origins
-
-<!-- AI:start:origins -->
-_Original project — no upstream influences recorded._
-<!-- AI:end:origins -->
-
-## Resources
-
-<!-- AI:start:resources -->
-_No additional resource files found._
-<!-- AI:end:resources -->
-
-## Accessibility
-
-<!-- AI:start:accessibility -->
-This repo uses automated accessibility auditing via `check-accessibility.yml`.
-
-Checks include: CODEOWNERS ownership coverage, README screen-reader compatibility,
-WCAG 2.1 AA HTML compliance, audio overview (espeak-ng), and Braille output (liblouis).
-
-
-
-
-Run the [Check Accessibility](https://github.com/Interested-Deving-1896/penguins-eggs-integrations/actions/workflows/check-accessibility.yml)
-workflow to generate the first report and accessibility artifacts.
-See the [W3C Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/)
-for the underlying accessibility reference.
-<!-- AI:end:accessibility -->
 
 ## License
 
-<!-- AI:start:license -->
-[MIT](https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/master/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
-<!-- AI:end:license -->
+MIT. See [LICENSE](LICENSE).
