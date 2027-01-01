@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/master/schemas/integration-manifest.schema.json",
+  "title": "Penguins-Eggs integration manifest",
+  "description": "Describes an independently maintained integration candidate without implying activation or production support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "project", "domain", "maturity", "activation", "privilege", "operations", "side_effects", "evidence"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "repository", "license"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "format": "uri", "pattern": "^https://(github\\.com|gitlab\\.com)/" },
+        "revision": { "type": "string", "minLength": 7 },
+        "license": { "type": "string", "minLength": 1 },
+        "maintainer": { "type": "string" }
+      }
+    },
+    "domain": {
+      "enum": ["distribution", "decentralized", "configuration-management", "build-infrastructure", "development-workflow", "packaging", "recovery", "ota", "other"]
+    },
+    "maturity": {
+      "enum": ["candidate", "source-reviewed", "prototype", "implemented", "verified", "deferred"]
+    },
+    "activation": {
+      "description": "Must remain none until a separate approval explicitly authorizes activation.",
+      "enum": ["none", "manual-opt-in", "policy-controlled"],
+      "default": "none"
+    },
+    "privilege": { "enum": ["none", "user", "root"], "default": "none" },
+    "operations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["inspect", "validate", "read-local", "write-local", "install", "mount", "network-read", "network-write", "publish", "sign", "boot-change", "storage-mutate", "recovery", "ota"]
+      }
+    },
+    "side_effects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "purpose"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 1 },
+          "version_constraint": { "type": "string" },
+          "required": { "type": "boolean", "default": true }
+        }
+      },
+      "default": []
+    },
+    "approvals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["operator", "repository-owner", "security-review", "release-manager", "device-owner"]
+      },
+      "default": []
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "url"],
+        "properties": {
+          "kind": { "enum": ["source", "documentation", "license", "test", "security-review", "compatibility", "artifact"] },
+          "url": { "type": "string", "format": "uri" },
+          "revision": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "activation": { "enum": ["manual-opt-in", "policy-controlled"] } }, "required": ["activation"] },
+      "then": { "required": ["approvals"] }
+    },
+    {
+      "if": { "properties": { "privilege": { "const": "root" } }, "required": ["privilege"] },
+      "then": {
+        "properties": {
+          "approvals": { "contains": { "const": "operator" } },
+          "operations": { "contains": { "enum": ["install", "mount", "boot-change", "storage-mutate", "recovery", "ota"] } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "operations": { "contains": { "const": "ota" } } }, "required": ["operations"] },
+      "then": {
+        "properties": {
+          "approvals": { "contains": { "const": "device-owner" } },
+          "evidence": { "minItems": 1 }
+        }
+      }
+    }
+  ]
+}

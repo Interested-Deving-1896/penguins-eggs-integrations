@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "penguins-pivot",
+  "project": {
+    "name": "penguins-pivot",
+    "repository": "https://github.com/Interested-Deving-1896/penguins-pivot",
+    "license": "review-required"
+  },
+  "domain": "build-infrastructure",
+  "maturity": "source-reviewed",
+  "activation": "none",
+  "privilege": "root",
+  "operations": ["inspect", "validate", "write-local", "install", "mount"],
+  "side_effects": [
+    "may create or modify a target root filesystem",
+    "may install packages in a chroot",
+    "may mount filesystems or loop devices",
+    "may execute a remote installer in the target environment"
+  ],
+  "dependencies": [],
+  "approvals": ["operator", "security-review"],
+  "evidence": [
+    {
+      "kind": "source",
+      "url": "https://github.com/Interested-Deving-1896/penguins-pivot",
+      "note": "Illustrative source reference; record the exact reviewed commit before activation."
+    }
+  ],
+  "notes": "Illustrative only. Do not activate or execute from this example."
+}
