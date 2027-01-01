@@ -401,8 +401,13 @@ jobs:
               sys.exit(0)
           findings = report.get("findings", [])
           criticals = [f for f in findings if f.get("severity") == "critical"]
-          grade = report.get("grade", "?")
-          score = report.get("score", "?")
+          grade_data = report.get("grade", "?")
+          if isinstance(grade_data, dict):
+              grade = grade_data.get("grade", "?")
+              score = grade_data.get("numericScore", grade_data.get("score", "?"))
+          else:
+              grade = grade_data
+              score = report.get("numericScore", report.get("score", "?"))
           print(f"AgentShield grade: {grade} ({score}/100)")
           print(f"Total findings: {len(findings)} ({len(criticals)} critical)")
           if criticals:

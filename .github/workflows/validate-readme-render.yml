@@ -12,6 +12,9 @@ on:
   push:
     paths:
       - 'README.md'
+  pull_request:
+    paths:
+      - 'README.md'
   # README update completions are aggregated by workflow-completion-router.yml.
   workflow_dispatch:
     inputs:
