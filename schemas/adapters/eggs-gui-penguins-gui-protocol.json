@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "eggs-gui.penguins-gui.protocol-bridge",
+  "domain": "gui-integration",
+  "maturity": "experimental",
+  "owner": "Interested-Deving-1896",
+  "license": "MIT",
+  "sourceGenerations": [
+    "eggs-gui-master"
+  ],
+  "targetGenerations": [
+    "penguins-gui-main"
+  ],
+  "directions": [
+    "forward"
+  ],
+  "capabilities": [
+    {
+      "id": "gui.operation-request",
+      "equivalence": "partial",
+      "notes": "Both projects expose Eggs operations, but eggs-gui JSON-RPC method/parameter shapes do not directly match the target penguins/v1 tool/operation/options request."
+    },
+    {
+      "id": "gui.progress-stream",
+      "equivalence": "partial",
+      "notes": "eggs-gui stream.output notifications carry output lines and optional stderr indication; penguins/v1 events require run correlation, sequence, timestamp, tool/version, operation, and normalized state."
+    },
+    {
+      "id": "gui.artifact-result",
+      "equivalence": "unavailable",
+      "notes": "The inspected eggs-gui produce result reports exitCode and does not provide the artifact manifest required by penguins/v1 result. Artifact discovery/provenance is not established as equivalent."
+    },
+    {
+      "id": "gui.configuration-mutation",
+      "equivalence": "unavailable",
+      "notes": "eggs-gui exposes configuration writes and privileged system operations; no target protocol mapping or authorization equivalence is established."
+    }
+  ],
+  "compatibility": {
+    "coreApi": "gme-adapter@1.0.0",
+    "sourceSchema": "eggs-gui/proto/eggs-gui.json@master",
+    "targetSchema": "penguins-gui/protocol/{request,event,result}.schema.json@main"
+  },
+  "dependencies": [],
+  "transformations": [
+    {
+      "id": "jsonrpc-to-penguins-v1",
+      "from": "eggs-gui JSON-RPC 2.0 methods and stream.output notifications",
+      "to": "penguins-gui penguins/v1 request/event/result messages",
+      "semanticLoss": "conditional",
+      "notes": "A host-owned bridge must define reviewed operation mappings, request correlation, event sequencing/state derivation, artifact discovery and authorization. No runtime bridge is implemented by this descriptor."
+    }
+  ],
+  "safety": {
+    "discovery": "metadata-only",
+    "execution": "never",
+    "sideEffects": [],
+    "dryRun": true,
+    "rollback": "not-applicable"
+  },
+  "evidence": {
+    "tests": [
+      "test/gme-adapter/eggs-gui-penguins-gui-protocol.test.ts"
+    ],
+    "fixtures": [
+      "fixtures/gme/gui/eggs-gui-penguins-gui-contracts.json"
+    ],
+    "documentation": [
+      "docs/GME.md"
+    ]
+  }
+}

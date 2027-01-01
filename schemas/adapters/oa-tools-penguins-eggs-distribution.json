@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "oa-tools.penguins-eggs.distribution-inventory",
+  "domain": "distribution",
+  "maturity": "experimental",
+  "owner": "Interested-Deving-1896",
+  "license": "MIT",
+  "sourceGenerations": ["oa-tools-main"],
+  "targetGenerations": ["penguins-eggs-all-features"],
+  "directions": ["forward"],
+  "capabilities": [
+    {
+      "id": "distribution.identity-resolution",
+      "equivalence": "partial",
+      "notes": "Both generations map detected distribution identities to family-specific configuration, but oa-tools selects a rendered YAML profile template while penguins-eggs maps derivative IDs to distroLike/family records. This descriptor inventories the overlap only; it does not translate profiles or execution plans."
+    },
+    {
+      "id": "remaster.execution-plan",
+      "equivalence": "unavailable",
+      "notes": "oa-tools generates JSON tasks for a native C executor; no compatible target execution-plan contract or safe translation is established in penguins-eggs."
+    }
+  ],
+  "compatibility": {
+    "coreApi": "gme-adapter@1.0.0",
+    "sourceSchema": "oa-tools/coa/brain.d/index.yaml@main",
+    "targetSchema": "penguins-eggs/conf/derivatives.yaml@all-features"
+  },
+  "dependencies": [],
+  "transformations": [
+    {
+      "id": "distribution-index-to-derivative-registry",
+      "from": "oa-tools BrainIndex.distributions (id, like, file)",
+      "to": "penguins-eggs derivative records (id, distroLike, family, ids)",
+      "semanticLoss": "conditional",
+      "notes": "The source template-file selector has no direct target field, and target distroLike/family semantics are not fully represented by the source index. A reviewed mapping table and collision policy are required before transformation."
+    }
+  ],
+  "safety": {
+    "discovery": "metadata-only",
+    "execution": "never",
+    "sideEffects": [],
+    "dryRun": true,
+    "rollback": "not-applicable"
+  },
+  "evidence": {
+    "tests": [
+      "test/gme-adapter/oa-tools-penguins-eggs-distribution.test.ts"
+    ],
+    "fixtures": [
+      "fixtures/gme/oa-tools/brain-index.yaml",
+      "fixtures/gme/penguins-eggs/derivatives.yaml"
+    ],
+    "documentation": [
+      "docs/GME.md"
+    ]
+  }
+}
