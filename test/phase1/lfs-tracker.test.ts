@@ -56,6 +56,7 @@ describe('LfsTracker', () => {
 
     it('should quote shell metacharacters in the working directory', async () => {
       const unsafeDir = `${tempDir}; touch /tmp/lfs-tracker-injection; '`
+      fs.mkdirSync(unsafeDir, { recursive: true })
       const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
       const tracker = new LfsTracker(mock.exec)
 
@@ -145,8 +146,12 @@ describe('LfsTracker', () => {
       ]))
       const tracker = new LfsTracker(mock.exec)
 
-      const files = await tracker.listTracked(tempDir)
-      expect(files).to.deep.equal([])
+      try {
+        await tracker.listTracked(tempDir)
+        expect.fail('Expected list failure to be reported')
+      } catch (error: any) {
+        expect(error.message).to.include('list LFS files failed')
+      }
     })
   })
 
@@ -155,7 +160,7 @@ describe('LfsTracker', () => {
       const mock = createMockExec()
       const tracker = new LfsTracker(mock.exec)
 
-      const unsafeUrl = "https://lfs.example.com'; touch /tmp/lfs-tracker-injection; echo '"
+      const unsafeUrl = "https://lfs.example.com/path'segment"
       await tracker.configureServer(tempDir, unsafeUrl)
 
       expect(mock.wasCalled('lfs.url')).to.be.true
@@ -174,5 +179,53 @@ describe('LfsConfig', () => {
     expect(config.remote).to.equal('origin')
     expect(config.auto_push).to.be.false
     expect(config.track_patterns).to.deep.equal(['*.iso', '*.img'])
+  })
+})
+
+
+describe('LfsTracker security guards', () => {
+  let tempDir: string
+  beforeEach(() => { tempDir = createTempDir('lfs-security-') })
+  afterEach(() => { cleanTempDir(tempDir) })
+
+  it('rejects a non-HTTP(S) LFS endpoint before executing a command', async () => {
+    const mock = createMockExec()
+    const tracker = new LfsTracker(mock.exec)
+    try {
+      await tracker.configureServer(tempDir, 'file:///tmp/lfs')
+      expect.fail('Expected invalid URL rejection')
+    } catch (error: any) {
+      expect(error.message).to.include('HTTP(S)')
+    }
+    expect(mock.getCommands()).to.have.lengthOf(0)
+  })
+
+  it('fails when a Git operation returns a non-zero exit code', async () => {
+    const mock = createMockExec(new Map([
+      ['git -C', { code: 7, data: '', error: 'simulated git failure' }],
+    ]))
+    const tracker = new LfsTracker(mock.exec)
+    try {
+      await tracker.init(tempDir)
+      expect.fail('Expected Git failure')
+    } catch (error: any) {
+      expect(error.message).to.include('git init failed')
+    }
+  })
+
+  it('rejects symlinked ISO inputs before running Git', async () => {
+    const realIso = createMockIso(tempDir)
+    const linkIso = path.join(tempDir, 'linked.iso')
+    fs.symlinkSync(realIso, linkIso)
+    const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
+    const tracker = new LfsTracker(mock.exec)
+    ;(tracker as any).config = { enabled: true, remote: 'origin', auto_push: false, track_patterns: ['*.iso', '*.img'] }
+    try {
+      await tracker.track(linkIso)
+      expect.fail('Expected symlink rejection')
+    } catch (error: any) {
+      expect(error.message).to.include('non-symlink')
+    }
+    expect(mock.getCommands()).to.have.lengthOf(1)
   })
 })
