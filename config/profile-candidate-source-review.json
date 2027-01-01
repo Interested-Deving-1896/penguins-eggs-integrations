@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "registry_kind": "profile-candidate-source-review",
+  "review_date": "2026-12-03",
+  "discovery_parent": "Interested-Deving-1896/penguins-eggs-integrations#27",
+  "review_method": {
+    "readme_reviewed": true,
+    "repository_metadata_reviewed": true,
+    "selected_tree_workflow_or_script_reviewed": true,
+    "full_source_audit": false,
+    "code_executed": false,
+    "dependencies_installed": false,
+    "license_fully_verified": false,
+    "commit_pins_verified": false
+  },
+  "policy": {
+    "discovery_only": true,
+    "no_automatic_activation": true,
+    "no_vendoring": true,
+    "no_automatic_installation_or_execution": true,
+    "no_automatic_runtime_dependency": true,
+    "upstream_pieroproietti_writes_prohibited": true
+  },
+  "candidates": [
+    {"repository":"Interested-Deving-1896/Penguins-Eggs-Suite","default_branch":"main","role":"suite-control-plane-shell","disposition":"keep-separate-architecture-discovery","evidence":"README is a title and short control-plane description; default tree contains only README.md."},
+    {"repository":"Interested-Deving-1896/basket","default_branch":"main","role":"artifact-browser-download-site","disposition":"separate-web-service-security-review","evidence":"README identifies tinyFileManager adaptation and leaves download counting and README rendering as TODOs."},
+    {"repository":"Interested-Deving-1896/eggs-ai","default_branch":"main","role":"identity-mismatch-immutable-linux-framework","disposition":"identity-reconciliation-required","evidence":"README title, clone URL, architecture and mirror chain identify immutable-linux-framework, not an eggs AI project."},
+    {"repository":"Interested-Deving-1896/eggs-of-deno","default_branch":"main","role":"experimental-deno-remastering-generation","disposition":"separate-product-generation-experiment","evidence":"README explicitly labels it experimental and describes remastering, backup, PXE, packaging and system mutation."},
+    {"repository":"Interested-Deving-1896/penguins-pivot","default_branch":"main","role":"distro-conversion-eggs-adapter-candidate","disposition":"adapter-contract-review-required","evidence":"README documents integration.sh, environment inputs and eggs produce flow; actual script content/path remains to be verified."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-audit","default_branch":"master","role":"repository-and-supply-chain-automation","disposition":"separate-operator-tool-high-risk-review","evidence":"README describes broad automation; inspected PR automation grants pull-request/issues write and configurable auto-merge; token monitor consumes GitHub/GitLab secrets."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-prefix","default_branch":"main","role":"unknown","disposition":"purpose-clarification-required","evidence":"README description, architecture, usage and CI remain template placeholders."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-repo","default_branch":"main","role":"native-package-repository-archive","disposition":"distribution-infrastructure-signing-review","evidence":"README lists distro-specific package repositories; tree includes package archives, repository metadata and public-key material."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-ppa","default_branch":"master","role":"ppa-package-archive-candidate","disposition":"identity-and-license-review-required","evidence":"README is a placeholder and reports no detected license; relationship to penguins-eggs-repo is unresolved."},
+    {"repository":"Interested-Deving-1896/denos-eggs","default_branch":"main","role":"early-deno-cli-mockup","disposition":"separate-experiment-no-integration","evidence":"README says work in progress and describes a Cliffy-based CLI/autocomplete prototype."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-stage3","default_branch":"main","role":"stage3-rootfs-and-eggs-image-builder","disposition":"privileged-build-pipeline-review-required","evidence":"README and build-naked.sh require root, build stage3, install eggs into rootfs and optionally produce a naked ISO."},
+    {"repository":"Interested-Deving-1896/eggs-gui","default_branch":"master","role":"multi-frontend-ui-and-daemon","disposition":"independent-client-project","evidence":"README describes Go daemon, BubbleTea TUI, NodeGUI desktop and NiceGUI web frontends."},
+    {"repository":"Interested-Deving-1896/penguins-distrobuilder","default_branch":"main","role":"distribution-builder-candidate","disposition":"implementation-and-purpose-review-required","evidence":"README remains a template; tree has build/CI scaffolding but reviewed evidence does not establish a stable contract."},
+    {"repository":"Interested-Deving-1896/penguins-eggs-book","default_branch":"main","role":"documentation-book-and-publishing-automation","disposition":"documentation-companion-workflow-review","evidence":"README describes book chapters/media and repository mirroring/import, GitLab storage, quota and PR automation workflows."},
+    {"repository":"Interested-Deving-1896/penguins-over-the-air","default_branch":"main","role":"ota-update-candidate","disposition":"purpose-and-security-review-required","evidence":"README remains a template; protocol, signing, rollback, authorization and recovery are not established."},
+    {"repository":"Interested-Deving-1896/penguins-recovery","default_branch":"main","role":"modular-system-recovery-builders","disposition":"separate-recovery-product-contract-review","evidence":"README and Makefile describe Debian/Arch/UKI builders, ISO adaptation, Btrfs rescue and disk expansion; privileged mutation and license need review."}
+  ]
+}

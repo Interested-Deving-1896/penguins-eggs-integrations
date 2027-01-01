@@ -6,74 +6,38 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
-      - config/gitlab-subgroups.yml
-      - config/live-chain-manifest.json
-      - config/workflow-sync.yml
-      - config/workflow-cost-profiles.yml
-      - config/workflow-priority-tiers.yml
-      - config/template-manifest.yml
-      - config/template-consumers.yml
-      - registered-imports.json
-      - scripts/validate-gitlab-subgroups.py
-      - scripts/live_chain_manifest.py
-      - scripts/validate-live-chain-manifest.py
-      - scripts/validate-workflow-guards.py
-      - scripts/validate-registered-imports.py
-      - scripts/validate-cost-profiles.py
-      - scripts/validate-priority-tiers.py
-      - scripts/validate-template-config.py
-      - scripts/generate-gitlab-stubs.py
-      - scripts/check-workflow-yaml.py
-      - scripts/token-monitor.sh
-      - config/workflow-quota-costs.yml
-      - tests/**
-      - .github/workflows/**
+      - config/**
+      - src/**
+      - test/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - .mocharc.json
       - .yamllint.yml
+      - .github/workflows/**
   pull_request:
     paths:
-      - config/gitlab-subgroups.yml
-      - config/live-chain-manifest.json
-      - config/workflow-sync.yml
-      - config/workflow-cost-profiles.yml
-      - config/workflow-priority-tiers.yml
-      - config/workflow-quota-costs.yml
-      - config/template-manifest.yml
-      - config/template-consumers.yml
-      - registered-imports.json
-      - scripts/validate-gitlab-subgroups.py
-      - scripts/live_chain_manifest.py
-      - scripts/validate-live-chain-manifest.py
-      - scripts/validate-workflow-guards.py
-      - scripts/validate-registered-imports.py
-      - scripts/validate-cost-profiles.py
-      - scripts/validate-priority-tiers.py
-      - scripts/validate-template-config.py
-      - scripts/generate-gitlab-stubs.py
-      - scripts/check-workflow-yaml.py
-      - scripts/token-monitor.sh
-      - tests/**
-      - .github/workflows/**
+      - config/**
+      - src/**
+      - test/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - .mocharc.json
       - .yamllint.yml
-  workflow_dispatch:
-    inputs:
-      config_file:
-        description: "Config file to validate (relative to repo root)"
-        required: false
-        default: "config/gitlab-subgroups.yml"
+      - .github/workflows/**
+  workflow_dispatch: {}
 
 permissions:
   contents: read
 
 jobs:
-  fsa-check:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
-    name: Detect FSA mode
+  node-validation:
+    name: Build and test TypeScript package
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      managed: ${{ steps.fsa.outputs.managed }}
+    timeout-minutes: 15
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
@@ -81,226 +45,17 @@ jobs:
           egress-policy: audit
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ratchet:actions/setup-node@v4.4.0
         with:
-          sparse-checkout: |
-            scripts/includes/fsa-mode.sh
-            scripts/write-summary.sh
-          sparse-checkout-cone-mode: false
-      - name: Check FSA mode
-        id: fsa
-        env:
-          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-          FSA_MANAGED: ${{ vars.FSA_MANAGED }}
-          REPO_OWNER: ${{ github.repository_owner }}
-        run: |
-          source scripts/includes/fsa-mode.sh
-          if fsa_is_managed; then
-            echo "managed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "managed=false" >> "$GITHUB_OUTPUT"
-            echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
-          fi
-
-  validate-gitlab-subgroups:
-    name: Validate gitlab-subgroups.yml
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate config/gitlab-subgroups.yml
-        env:
-          CONFIG_FILE: ${{ inputs.config_file || 'config/gitlab-subgroups.yml' }}
-        run: python3 scripts/validate-gitlab-subgroups.py "$CONFIG_FILE"
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-live-chain-manifest:
-    name: Validate live-chain admission manifest
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate config/live-chain-manifest.json
-        run: python3 scripts/validate-live-chain-manifest.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-workflow-guards:
-    name: Validate workflow guards and GitLab CI refs
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Parse-check all workflow YAML files
-        run: python3 scripts/check-workflow-yaml.py
-
-      - name: Check guards, quota-costs names, workflow_run refs, GitLab CI script refs
-        run: python3 scripts/validate-workflow-guards.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-registered-imports:
-    name: Validate registered-imports.json
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate registered-imports.json schema
-        run: python3 scripts/validate-registered-imports.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-cost-profiles:
-    name: Validate workflow-cost-profiles.yml
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate config/workflow-cost-profiles.yml schema
-        run: python3 scripts/validate-cost-profiles.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-priority-tiers:
-    name: Validate workflow-priority-tiers.yml
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate config/workflow-priority-tiers.yml schema
-        run: python3 scripts/validate-priority-tiers.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  validate-template-config:
-    name: Validate template-manifest.yml and template-consumers.yml
-    needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Validate template manifest and consumers
-        run: python3 scripts/validate-template-config.py
-
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
-
-  pytest:
-    name: Validator unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-          disable-sudo: false
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
-      - name: Cache pip packages
-        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # ratchet:actions/cache@v6
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-pytest-${{ hashFiles('**/requirements*.txt', '**/pyproject.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-pytest-
-            ${{ runner.os }}-pip-
-
-      - name: Install pytest
-        run: pip install pytest --quiet
-
-      - name: Run tests
-        run: python3 -m pytest tests/ -v --tb=short
-
+          node-version: '20'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build package
+        run: npm run build
+      - name: Run Mocha test suite
+        run: npm test
       - name: Write summary
         if: always()
         env:
@@ -336,13 +91,13 @@ jobs:
         # yamllint is the Python reference linter (same rules as yamllint-ts in yaml-tooling_deving).
         # Rules are defined in .yamllint.yml at the repo root.
         run: |
-          yamllint -c .yamllint.yml \
-            config/gitlab-subgroups.yml \
-            config/workflow-cost-profiles.yml \
-            config/workflow-priority-tiers.yml \
-            config/workflow-sync.yml \
-            config/template-manifest.yml \
-            config/template-consumers.yml
+          shopt -s nullglob
+          yaml_files=(config/*.yml config/*.yaml)
+          if (( ${#yaml_files[@]} == 0 )); then
+            echo "No YAML configuration files found under config/."
+            exit 0
+          fi
+          yamllint -c .yamllint.yml "${yaml_files[@]}"
 
       - name: Write summary
         if: always()
@@ -355,7 +110,7 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Opt-in: only runs when the secret is set. Fails on critical findings.
+    # Scope the scanner step to agent configuration; no config means no scan.
     if: always()
     steps:
       - name: Harden runner
@@ -364,40 +119,29 @@ jobs:
           egress-policy: audit
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
-
       - name: Run AgentShield scan
-        # Scans .claude/ for hardcoded secrets, permission misconfigs, hook
-        # injection vectors, and MCP server risks. Fails on critical findings.
+        if: hashFiles('.claude/**') != ''
         run: |
           npx --yes ecc-agentshield scan \
-            --path . \
+            --path .claude \
             --format json \
-            --output /tmp/agentshield-report.json || true
-          # Parse report and fail if any critical findings exist
+            --output /tmp/agentshield-report.json
           python3 - << 'PYEOF'
-          import json, sys, os
+          import json, sys
           report_path = "/tmp/agentshield-report.json"
-          if not os.path.exists(report_path):
-              print("AgentShield: no report generated (no .claude/ directory or scan skipped)")
-              sys.exit(0)
-          try:
-              report = json.load(open(report_path))
-          except Exception as e:
-              print(f"AgentShield: could not parse report: {e}")
-              sys.exit(0)
+          with open(report_path, encoding="utf-8") as report_file:
+              report = json.load(report_file)
           findings = report.get("findings", [])
-          criticals = [f for f in findings if f.get("severity") == "critical"]
-          grade = report.get("grade", "?")
-          score = report.get("score", "?")
-          print(f"AgentShield grade: {grade} ({score}/100)")
-          print(f"Total findings: {len(findings)} ({len(criticals)} critical)")
+          criticals = [finding for finding in findings if finding.get("severity") == "critical"]
+          print(f"AgentShield findings: {len(findings)} ({len(criticals)} critical)")
           if criticals:
-              print("Critical findings:")
-              for f in criticals[:10]:
-                  print(f"  [{f.get('severity','?')}] {f.get('title','?')} — {f.get('file','?')}:{f.get('line','?')}")
+              for finding in criticals[:20]:
+                  print(
+                      f"[critical] {finding.get('title', '?')} — "
+                      f"{finding.get('file', '?')}:{finding.get('line', '?')}"
+                  )
               sys.exit(1)
           PYEOF
-
       - name: Upload AgentShield report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # ratchet:actions/upload-artifact@v7
@@ -405,7 +149,6 @@ jobs:
           name: agentshield-report
           path: /tmp/agentshield-report.json
           if-no-files-found: ignore
-
       - name: Write summary
         if: always()
         env:
@@ -503,15 +246,7 @@ jobs:
     name: CI Required
     runs-on: ubuntu-latest
     needs:
-      - fsa-check
-      - validate-gitlab-subgroups
-      - validate-live-chain-manifest
-      - validate-workflow-guards
-      - validate-registered-imports
-      - validate-cost-profiles
-      - validate-priority-tiers
-      - validate-template-config
-      - pytest
+      - node-validation
       - lint-yaml
       - scan-agent-configs
       - validate-workflow-schemas

@@ -1,0 +1,72 @@
+name: Validate Profile Inventories
+
+on:
+  pull_request:
+    paths:
+      - config/profile-repository-search.json
+      - config/profile-candidate-source-review.json
+      - schemas/profile-repository-search.schema.json
+      - schemas/profile-candidate-source-review.schema.json
+      - .github/workflows/validate-profile-inventory.yml
+  push:
+    branches: [master, main]
+    paths:
+      - config/profile-repository-search.json
+      - config/profile-candidate-source-review.json
+      - schemas/profile-repository-search.schema.json
+      - schemas/profile-candidate-source-review.schema.json
+      - .github/workflows/validate-profile-inventory.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate discovery JSON and schemas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # ratchet:step-security/harden-runner@v2
+        with:
+          egress-policy: audit
+          disable-sudo: false
+
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
+
+      - name: Install JSON Schema validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Validate both profile inventories
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          pairs = [
+              (
+                  Path("schemas/profile-repository-search.schema.json"),
+                  Path("config/profile-repository-search.json"),
+              ),
+              (
+                  Path("schemas/profile-candidate-source-review.schema.json"),
+                  Path("config/profile-candidate-source-review.json"),
+              ),
+          ]
+
+          for schema_path, data_path in pairs:
+              schema = json.loads(schema_path.read_text(encoding="utf-8"))
+              data = json.loads(data_path.read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              errors = sorted(validator.iter_errors(data), key=lambda error: list(error.absolute_path))
+              if errors:
+                  for error in errors:
+                      location = ".".join(str(part) for part in error.absolute_path) or "<root>"
+                      print(f"ERROR {data_path}:{location}: {error.message}")
+                  raise SystemExit(1)
+              print(f"PASS {data_path} validates against {schema_path}")
+          PY
