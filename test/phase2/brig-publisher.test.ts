@@ -9,6 +9,17 @@ import fs from 'node:fs'
 import { createMockExec, COMMON_RESPONSES } from '../helpers/mock-exec.js'
 import { createTempDir, cleanTempDir, createMockIso } from '../helpers/mock-fs.js'
 import { BrigPublisher } from '../../plugins/decentralized/brig-publish/brig-publisher.js'
+import type { IIpfsConfig } from '../../plugins/decentralized/brig-publish/ipfs-config.js'
+
+const ENABLED_IPFS_CONFIG: IIpfsConfig = {
+  enabled: true,
+  backend: 'brig',
+  auto_publish: false,
+  encrypt: true,
+  brig_remote: '',
+  pin_services: [],
+  gateway_port: 6001,
+}
 
 describe('BrigPublisher', () => {
   let tempDir: string
@@ -63,11 +74,24 @@ describe('BrigPublisher', () => {
   })
 
   describe('publish()', () => {
+    it('should refuse publication while IPFS integration is disabled', async () => {
+      const mock = createMockExec(COMMON_RESPONSES.brigAvailable)
+      const publisher = new BrigPublisher(mock.exec)
+      const isoPath = createMockIso(tempDir)
+
+      try {
+        await publisher.publish(isoPath)
+        expect.fail('Should have refused publication')
+      } catch (err: any) {
+        expect(err.message).to.include('IPFS integration is disabled')
+      }
+      expect(mock.getCommands()).to.deep.equal([])
+    })
     it('should throw when brig daemon is not running', async () => {
       const mock = createMockExec(new Map([
         ['brig whoami', { code: 1, data: '' }],
       ]))
-      const publisher = new BrigPublisher(mock.exec)
+      const publisher = new BrigPublisher(mock.exec, false, ENABLED_IPFS_CONFIG)
       const isoPath = createMockIso(tempDir)
 
       try {
@@ -78,6 +102,22 @@ describe('BrigPublisher', () => {
       }
     })
 
+    it('should quote shell metacharacters in ISO paths', async () => {
+      const mock = createMockExec(new Map<string | RegExp, any>([
+        ['brig whoami', { code: 0, data: 'eggs@local' }],
+        ['brig cat', { code: 0, data: '{"content_hash":"QmTestHash123"}' }],
+      ]))
+      const publisher = new BrigPublisher(mock.exec, false, ENABLED_IPFS_CONFIG)
+      const isoPath = createMockIso(tempDir, "unsafe'; touch pwned; '.iso")
+
+      await publisher.publish(isoPath)
+
+      const stage = mock.getCommands().find(command => command.includes('brig stage')) || ''
+      const quotedPath = "'" + isoPath.replace(/'/g, "'\\''") + "'"
+      const filename = "unsafe'; touch pwned; '.iso"
+      const quotedBrigPath = "'/isos/" + filename.replace(/'/g, "'\\''") + "'"
+      expect(stage).to.equal('brig stage ' + quotedPath + ' ' + quotedBrigPath)
+    })
     it('should stage, commit, and return result when brig is available', async () => {
       const mock = createMockExec(new Map<string | RegExp, any>([
         ['brig whoami', { code: 0, data: 'eggs@local' }],
@@ -85,7 +125,7 @@ describe('BrigPublisher', () => {
         ['brig commit', { code: 0, data: '' }],
         [/brig cat/, { code: 0, data: '{"content_hash": "QmTestHash123"}' }],
       ]))
-      const publisher = new BrigPublisher(mock.exec)
+      const publisher = new BrigPublisher(mock.exec, false, ENABLED_IPFS_CONFIG)
       const isoPath = createMockIso(tempDir)
 
       const result = await publisher.publish(isoPath)
