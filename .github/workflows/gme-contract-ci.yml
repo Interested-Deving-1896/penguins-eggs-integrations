@@ -1,0 +1,57 @@
+name: GME Contract CI
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "src/gme/**"
+      - "src/gme-adapter/**"
+      - "src/index.ts"
+      - "schemas/gme-*.schema.json"
+      - "test/gme/**"
+      - "test/phase6/gme-adapter-contract.test.ts"
+      - "test/validate.sh"
+      - "docs/GME*.md"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/gme-contract-ci.yml"
+  push:
+    branches: [integration/gme-planner-adapter-contract]
+    paths:
+      - "src/gme/**"
+      - "src/gme-adapter/**"
+      - "src/index.ts"
+      - "schemas/gme-*.schema.json"
+      - "test/gme/**"
+      - "test/phase6/gme-adapter-contract.test.ts"
+      - "test/validate.sh"
+      - "docs/GME*.md"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/gme-contract-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gme-contract-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, tests, and structural validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
+      - name: Validate GME descriptor schemas
+        run: node -e "for (const f of ['schemas/gme-adapter.schema.json','schemas/gme-planner-adapter.schema.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'))"
