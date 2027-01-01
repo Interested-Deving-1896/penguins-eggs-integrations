@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Penguins-eggs GitHub Profile Repository Search Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_kind",
+    "snapshot_date",
+    "source",
+    "policy",
+    "excluded",
+    "repositories"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_kind": {
+      "const": "github-profile-search-snapshot"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "owner",
+        "query",
+        "url",
+        "results_returned",
+        "page_2_results"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "results_returned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page_2_results": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "discovery_only",
+        "registration_does_not_activate_or_install",
+        "preserve_repository_history_and_ownership",
+        "no_automatic_runtime_dependency",
+        "upstream_pieroproietti_writes_prohibited"
+      ],
+      "properties": {
+        "discovery_only": {
+          "const": true
+        },
+        "registration_does_not_activate_or_install": {
+          "const": true
+        },
+        "preserve_repository_history_and_ownership": {
+          "const": true
+        },
+        "no_automatic_runtime_dependency": {
+          "const": true
+        },
+        "upstream_pieroproietti_writes_prohibited": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repository",
+          "reason"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repository",
+          "url",
+          "default_branch",
+          "classification",
+          "catalogue_state",
+          "review_note"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "pattern": "^Interested-Deving-1896/[A-Za-z0-9._-]+$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "default_branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classification": {
+            "type": "string",
+            "minLength": 1
+          },
+          "catalogue_state": {
+            "enum": [
+              "core-generation",
+              "already-in-companion-registry",
+              "new-review-candidate"
+            ]
+          },
+          "review_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
