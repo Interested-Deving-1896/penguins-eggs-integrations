@@ -54,6 +54,17 @@ describe('LfsTracker', () => {
       expect(mock.wasCalled('lfs track')).to.be.true
     })
 
+    it('should quote shell metacharacters in the working directory', async () => {
+      const unsafeDir = `${tempDir}; touch /tmp/lfs-tracker-injection; '`
+      const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
+      const tracker = new LfsTracker(mock.exec)
+
+      await tracker.init(unsafeDir)
+
+      const expectedDir = "'" + unsafeDir.replace(/'/g, "'\\''") + "'"
+      expect(mock.getCommands()[0]).to.equal(`git -C ${expectedDir} init`)
+    })
+
     it('should skip git init if .git already exists', async () => {
       createMockGitDir(tempDir)
       const mock = createMockExec(COMMON_RESPONSES.gitLfsInstalled)
@@ -144,10 +155,12 @@ describe('LfsTracker', () => {
       const mock = createMockExec()
       const tracker = new LfsTracker(mock.exec)
 
-      await tracker.configureServer(tempDir, 'https://lfs.example.com')
+      const unsafeUrl = "https://lfs.example.com'; touch /tmp/lfs-tracker-injection; echo '"
+      await tracker.configureServer(tempDir, unsafeUrl)
 
       expect(mock.wasCalled('lfs.url')).to.be.true
-      expect(mock.wasCalled('lfs.example.com')).to.be.true
+      const expectedUrl = "'" + unsafeUrl.replace(/'/g, "'\\''") + "'"
+      expect(mock.getCommands()[0]).to.equal(`git -C '${tempDir}' config lfs.url ${expectedUrl}`)
     })
   })
 })
