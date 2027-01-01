@@ -1,189 +1,141 @@
 /**
- * plugins/distribution/opengist-sharing/opengist-sharing.ts
  * Share and import wardrobe configurations via Opengist.
- *
- * Opengist (thomiceli/opengist) is a self-hosted pastebin powered by Git.
- * Each shared config is a git-backed gist with full version history.
+ * Tokens and JSON payloads are shell-quoted before passing to the shell executor.
  */
-
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 
 type ExecFn = (cmd: string, opts?: { capture?: boolean; echo?: boolean }) => Promise<{ code: number; data: string; error?: string }>
+export interface GistConfig { serverUrl: string; token?: string }
+export interface SharedCostume { url: string; title: string; files: string[] }
 
-export interface GistConfig {
-  serverUrl: string  // e.g. https://gist.example.com
-  token?: string     // API token for authenticated operations
+function quote(value: string): string { return "'" + value.replace(/'/g, "'\\''") + "'" }
+function validatedServer(value: string): string {
+  let url: URL
+  try { url = new URL(value) } catch { throw new Error('Invalid Opengist server URL') }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.search || url.hash || /[\r\n\0]/.test(value)) throw new Error('Opengist server must be a credential-free HTTP(S) URL')
+  return url.toString().replace(/\/$/, '')
 }
-
-export interface SharedCostume {
-  url: string
-  title: string
-  files: string[]
+function validateHttpUrl(value: string): void {
+  let url: URL
+  try { url = new URL(value) } catch { throw new Error('Invalid gist URL') }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || /[\r\n\0]/.test(value)) {
+    throw new Error('Gist URL must be HTTP(S) without embedded credentials')
+  }
 }
 
 export class OpengistSharing {
   private exec: ExecFn
   private verbose: boolean
   private config: GistConfig
+  private serverUrl: string
 
   constructor(exec: ExecFn, config: GistConfig, verbose = false) {
     this.exec = exec
     this.config = config
+    this.serverUrl = validatedServer(config.serverUrl)
+    if (config.token && /[\r\n\0]/.test(config.token)) throw new Error('Invalid Opengist token')
     this.verbose = verbose
   }
 
-  /**
-   * Share a wardrobe costume as a gist.
-   * Bundles all files in the costume directory into a single gist.
-   */
-  async share(costumeDir: string, title?: string): Promise<SharedCostume> {
-    if (!fs.existsSync(costumeDir)) {
-      throw new Error(`Costume directory not found: ${costumeDir}`)
-    }
-
-    const costumeName = path.basename(costumeDir)
-    const gistTitle = title || `eggs-costume: ${costumeName}`
-
-    // Collect all files
-    const files = this.collectFiles(costumeDir)
-    if (files.length === 0) {
-      throw new Error('No files found in costume directory')
-    }
-
-    // Create gist via API
-    const gistData: Record<string, string> = {}
-    for (const file of files) {
-      const relativePath = path.relative(costumeDir, file).replace(/\//g, '_')
-      gistData[relativePath] = fs.readFileSync(file, 'utf8')
-    }
-
-    const payload = JSON.stringify({
-      title: gistTitle,
-      files: Object.fromEntries(
-        Object.entries(gistData).map(([name, content]) => [name, { content }])
-      ),
-      visibility: 'unlisted',
-    })
-
-    const authHeader = this.config.token
-      ? `-H "Authorization: Bearer ${this.config.token}"`
-      : ''
-
-    const result = await this.exec(
-      `curl -fsSL -X POST "${this.config.serverUrl}/api/v1/gists" ` +
-      `${authHeader} ` +
-      `-H "Content-Type: application/json" ` +
-      `-d '${payload.replace(/'/g, "'\\''")}'`,
-      { capture: true }
-    )
-
-    if (result.code !== 0) {
-      throw new Error(`Failed to create gist: ${result.error}`)
-    }
-
-    const response = JSON.parse(result.data)
-    return {
-      url: response.html_url || `${this.config.serverUrl}/${response.id}`,
-      title: gistTitle,
-      files: Object.keys(gistData),
-    }
+  private authHeader(): string {
+    return this.config.token ? `-H ${quote('Authorization: Bearer ' + this.config.token)}` : ''
+  }
+  private async request(command: string): Promise<string> {
+    const result = await this.exec(command, { capture: true })
+    if (result.code !== 0) throw new Error(`Opengist request failed (exit ${result.code}): ${result.error || 'request error'}`)
+    return result.data
   }
 
-  /**
-   * Import a shared costume from a gist URL.
-   * Clones the gist (it's a git repo) and restructures into costume format.
-   */
+  async share(costumeDir: string, title?: string): Promise<SharedCostume> {
+    const root = path.resolve(costumeDir)
+    if (!fs.existsSync(root) || !fs.lstatSync(root).isDirectory() || fs.lstatSync(root).isSymbolicLink()) {
+      throw new Error('Costume path must be an existing directory, not a symlink')
+    }
+    const costumeName = path.basename(root)
+    const gistTitle = title || `eggs-costume: ${costumeName}`
+    const files = this.collectFiles(root)
+    if (!files.length) throw new Error('No files found in costume directory')
+    const gistData: Record<string, string> = {}
+    for (const file of files) {
+      const relativePath = path.relative(root, file).split(path.sep).join('_')
+      gistData[relativePath] = fs.readFileSync(file, 'utf8')
+    }
+    const payload = JSON.stringify({ title: gistTitle, files: Object.fromEntries(Object.entries(gistData).map(([name, content]) => [name, { content }])), visibility: 'unlisted' })
+    const response = JSON.parse(await this.request(
+      `curl -fsSL -X POST ${quote(this.serverUrl + '/api/v1/gists')} ${this.authHeader()} -H 'Content-Type: application/json' -d ${quote(payload)}`
+    ))
+    if (!response || typeof response.id !== 'string' && typeof response.id !== 'number') throw new Error('Opengist returned an invalid gist response')
+    const url = typeof response.html_url === 'string' ? response.html_url : this.serverUrl + '/' + encodeURIComponent(String(response.id))
+    validateHttpUrl(url)
+    return { url, title: gistTitle, files: Object.keys(gistData) }
+  }
+
   async import(gistUrl: string, destDir: string): Promise<void> {
-    // Opengist gists are git repos — clone directly
-    const tmpDir = `/tmp/eggs-gist-${Date.now()}`
-
+    validateHttpUrl(gistUrl)
+    const destination = path.resolve(destDir)
+    if (fs.existsSync(destination)) throw new Error('Import destination already exists; refusing to overwrite')
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eggs-gist-'))
+    const cloneDir = path.join(tmpDir, 'repo')
     try {
-      await this.exec(`git clone "${gistUrl}" "${tmpDir}"`, { echo: this.verbose })
-
-      fs.mkdirSync(destDir, { recursive: true })
-
-      // Restore directory structure from flattened filenames
-      const files = fs.readdirSync(tmpDir).filter(f => !f.startsWith('.'))
-      for (const file of files) {
-        const srcPath = path.join(tmpDir, file)
-        // Convert underscores back to directory separators
-        const restoredPath = file.replace(/_/g, '/')
-        const destPath = path.join(destDir, restoredPath)
-
-        fs.mkdirSync(path.dirname(destPath), { recursive: true })
-        fs.copyFileSync(srcPath, destPath)
+      const clone = await this.exec(`git clone -- ${quote(gistUrl)} ${quote(cloneDir)}`, { echo: this.verbose })
+      if (clone.code !== 0) throw new Error(`Failed to clone gist: ${clone.error || clone.data}`)
+      fs.mkdirSync(destination, { recursive: true })
+      const files = fs.readdirSync(cloneDir, { withFileTypes: true }).filter(entry => !entry.name.startsWith('.') && entry.isFile())
+      for (const entry of files) {
+        const restoredPath = entry.name.replace(/_/g, '/')
+        if (!restoredPath || path.isAbsolute(restoredPath) || restoredPath.split('/').some(part => part === '..' || part === '')) {
+          throw new Error('Gist contains an unsafe filename')
+        }
+        const target = path.resolve(destination, restoredPath)
+        if (!target.startsWith(destination + path.sep)) throw new Error('Gist filename escapes import destination')
+        fs.mkdirSync(path.dirname(target), { recursive: true })
+        fs.copyFileSync(path.join(cloneDir, entry.name), target, fs.constants.COPYFILE_EXCL)
       }
-
-      if (this.verbose) {
-        console.log(`Imported ${files.length} files to ${destDir}`)
-      }
+      if (this.verbose) console.log(`Imported ${files.length} files to ${destination}`)
+    } catch (error) {
+      fs.rmSync(destination, { recursive: true, force: true })
+      throw error
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   }
 
-  /**
-   * List gists from the server (public or user's).
-   */
   async list(page = 1, perPage = 20): Promise<Array<{ id: string; title: string; url: string }>> {
-    const authHeader = this.config.token
-      ? `-H "Authorization: Bearer ${this.config.token}"`
-      : ''
-
-    const result = await this.exec(
-      `curl -fsSL "${this.config.serverUrl}/api/v1/gists?page=${page}&per_page=${perPage}" ${authHeader}`,
-      { capture: true }
-    )
-
-    if (result.code !== 0) return []
-
-    const gists = JSON.parse(result.data)
-    return gists.map((g: any) => ({
-      id: g.id,
-      title: g.title || g.description || 'Untitled',
-      url: g.html_url || `${this.config.serverUrl}/${g.id}`,
-    }))
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(perPage) || perPage < 1 || perPage > 100) {
+      throw new Error('Invalid pagination')
+    }
+    const data = JSON.parse(await this.request(`curl -fsSL ${quote(this.serverUrl + '/api/v1/gists?page=' + page + '&per_page=' + perPage)} ${this.authHeader()}`))
+    return this.mapGists(data)
   }
 
-  /**
-   * Search for eggs-related gists.
-   */
   async search(query: string): Promise<Array<{ id: string; title: string; url: string }>> {
-    const authHeader = this.config.token
-      ? `-H "Authorization: Bearer ${this.config.token}"`
-      : ''
+    const url = this.serverUrl + '/api/v1/gists/search?q=' + encodeURIComponent(query)
+    const data = JSON.parse(await this.request(`curl -fsSL ${quote(url)} ${this.authHeader()}`))
+    return this.mapGists(data)
+  }
 
-    const result = await this.exec(
-      `curl -fsSL "${this.config.serverUrl}/api/v1/gists/search?q=${encodeURIComponent(query)}" ${authHeader}`,
-      { capture: true }
-    )
-
-    if (result.code !== 0) return []
-
-    const gists = JSON.parse(result.data)
-    return gists.map((g: any) => ({
-      id: g.id,
-      title: g.title || g.description || 'Untitled',
-      url: g.html_url || `${this.config.serverUrl}/${g.id}`,
-    }))
+  private mapGists(gists: any): Array<{ id: string; title: string; url: string }> {
+    if (!Array.isArray(gists)) throw new Error('Opengist returned an invalid gist list')
+    return gists.map((gist: any) => {
+      if (!gist || typeof gist.id !== 'string' && typeof gist.id !== 'number') throw new Error('Invalid gist entry')
+      const url = typeof gist.html_url === 'string' ? gist.html_url : this.serverUrl + '/' + encodeURIComponent(String(gist.id))
+      validateHttpUrl(url)
+      return { id: String(gist.id), title: gist.title || gist.description || 'Untitled', url }
+    })
   }
 
   private collectFiles(dir: string): string[] {
     const files: string[] = []
-    const entries = fs.readdirSync(dir, { withFileTypes: true })
-
-    for (const entry of entries) {
-      const fullPath = path.join(dir, entry.name)
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (entry.name.startsWith('.')) continue
-
-      if (entry.isDirectory()) {
-        files.push(...this.collectFiles(fullPath))
-      } else {
-        files.push(fullPath)
-      }
+      const fullPath = path.join(dir, entry.name)
+      if (entry.isSymbolicLink()) throw new Error('Symbolic links are not allowed in shared costumes')
+      if (entry.isDirectory()) files.push(...this.collectFiles(fullPath))
+      else if (entry.isFile()) files.push(fullPath)
     }
-
     return files
   }
 }
