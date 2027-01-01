@@ -37,3 +37,83 @@ export function validateGmeAdapterDescriptor(value: unknown): GmeDescriptorValid
   if (!isRecord(value.evidence) || !stringArray(value.evidence.tests) || !stringArray(value.evidence.fixtures)) errors.push('evidence must include tests and fixtures arrays')
   return { valid: errors.length === 0, errors }
 }
+
+import type { AdapterDescriptor, SemanticLevel } from '../gme/index.js'
+
+/**
+ * Explicit host facts that are intentionally absent from registration metadata.
+ * The bridge refuses to invent a planner version or idempotency guarantee.
+ */
+export interface GmePlannerBridgeOptions {
+  adapterVersion: string
+  idempotent: boolean
+}
+
+export interface GmePlannerBridgeResult {
+  descriptor: AdapterDescriptor
+  warnings: string[]
+}
+
+const plannerDirection = (direction: GmeMigrationDirection): 'legacy-to-modern' | 'modern-to-legacy' =>
+  direction === 'forward' ? 'legacy-to-modern' : 'modern-to-legacy'
+
+/**
+ * Convert validated registration metadata into the legacy planner contract.
+ * This is a pure metadata transformation: it never resolves entrypoints or
+ * executes adapters. Host-supplied version/idempotency facts are mandatory.
+ */
+export function toGmePlannerDescriptor(
+  value: unknown,
+  options: GmePlannerBridgeOptions,
+): GmePlannerBridgeResult {
+  const validation = validateGmeAdapterDescriptor(value)
+  if (!validation.valid) throw new Error('Invalid GME adapter descriptor: ' + validation.errors.join('; '))
+  if (!nonEmpty(options?.adapterVersion)) throw new Error('adapterVersion must be supplied by the host')
+  if (typeof options.idempotent !== 'boolean') throw new Error('idempotent must be supplied as a boolean by the host')
+
+  const descriptor = value as GmeAdapterDescriptor
+  const effects = descriptor.safety.sideEffects
+  const sideEffects: AdapterDescriptor['sideEffects'] =
+    effects.includes('privileged') ? 'system-mutation' :
+    effects.some(effect => ['repository-write', 'network', 'publication', 'signing', 'deployment'].includes(effect)) ? 'external-write' :
+    effects.includes('filesystem-write') ? 'workspace-write' : 'read-only'
+
+  const hasLossyTransformation = (descriptor.transformations ?? []).some(item => item.semanticLoss !== 'none')
+  const warnings: string[] = []
+  if (hasLossyTransformation) warnings.push('One or more declared transformations report semantic loss; mapped capabilities are conservatively downgraded to partial unless explicitly unavailable.')
+  if (descriptor.safety.execution === 'explicit') warnings.push('The registration permits execution only under an external explicit authorization gate; the planner output does not grant that authorization.')
+  if (descriptor.safety.rollback === 'unsupported' || descriptor.safety.rollback === 'compensation-only') warnings.push('Rollback is not fully supported; host review is required before any future execution.')
+
+  const capabilities = descriptor.capabilities.map(capability => {
+    let semanticLevel: SemanticLevel = capability.equivalence
+    if (hasLossyTransformation && semanticLevel !== 'unavailable') semanticLevel = 'partial'
+    const requiredDependencies = descriptor.dependencies.filter(dependency => dependency.required).map(dependency => dependency.name).sort()
+    const description = [
+      capability.notes,
+      hasLossyTransformation ? 'Descriptor declares potentially lossy transformation(s).' : undefined,
+    ].filter(Boolean).join(' ')
+    return {
+      id: capability.id,
+      semanticLevel,
+      ...(description ? { description } : {}),
+      ...(requiredDependencies.length ? { requires: requiredDependencies } : {}),
+    }
+  })
+
+  return {
+    descriptor: {
+      schemaVersion: '1',
+      id: descriptor.id,
+      version: options.adapterVersion,
+      domain: descriptor.domain,
+      sourceGenerations: [...descriptor.sourceGenerations],
+      targetGenerations: [...descriptor.targetGenerations],
+      directions: descriptor.directions.map(plannerDirection),
+      capabilities,
+      dryRun: descriptor.safety.dryRun,
+      idempotent: options.idempotent,
+      sideEffects,
+    },
+    warnings,
+  }
+}

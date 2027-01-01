@@ -31,12 +31,12 @@ Import the shared planner and, when registering adapter metadata, the rich descr
 
 ```ts
 import { createMigrationPlan } from 'penguins-eggs-integrations/gme'
-import { validateGmeAdapterDescriptor } from 'penguins-eggs-integrations/gme-adapter'
+import { validateGmeAdapterDescriptor, toGmePlannerDescriptor } from 'penguins-eggs-integrations/gme-adapter'
 ```
 
 ## Configuration
 
-The registration validator checks declarative metadata only; it never imports or executes an adapter. See the [rich GME adapter registration schema](schemas/gme-adapter.schema.json), the [compact planner-input schema](schemas/gme-planner-adapter.schema.json), and [GME documentation](docs/GME.md).
+The registration validator checks declarative metadata only; it never imports or executes an adapter. `toGmePlannerDescriptor` bridges validated registration metadata into the compact planner contract. The host must explicitly supply adapter version and idempotency facts that are not present in the registration schema; lossy transformations are conservatively downgraded and side effects are mapped to the strongest planner classification. The bridge is still planning-only and never grants execution permission. See the [rich GME adapter registration schema](schemas/gme-adapter.schema.json), the [compact planner-input schema](schemas/gme-planner-adapter.schema.json), and [GME documentation](docs/GME.md).
 
 ## CI
 
