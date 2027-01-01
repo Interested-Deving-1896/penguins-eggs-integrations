@@ -1,16 +1,34 @@
-# .github/workflows/ipfs-mirror.yml
-# CI job to mirror penguins-eggs repo to IPFS on each release.
-# Uses whyrusleeping/git-ipfs-rehost approach.
-
+# IPFS publication is intentionally manual and opt-in.
+# Release events never publish automatically.
 name: IPFS Mirror
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the repository to the configured IPFS daemon"
+        required: true
+        type: boolean
+        default: false
+      pin:
+        description: "Pin the published content (requires publish=true)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  mirror:
+  safe-default:
+    if: ${{ inputs.publish != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm publication was not requested
+        run: echo "Safe default: no IPFS daemon was installed or contacted; no content was published."
+
+  publish:
+    if: ${{ inputs.publish == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,39 +46,19 @@ jobs:
       - name: Start IPFS daemon
         run: |
           ipfs daemon &
-          sleep 5
+          for attempt in $(seq 1 30); do
+            if ipfs id >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          echo "IPFS daemon did not become ready" >&2
+          exit 1
 
-      - name: Add repo to IPFS
-        id: ipfs
+      - name: Publish repository
+        env:
+          PIN: ${{ inputs.pin }}
         run: |
-          CID=$(ipfs add -r -Q --pin=true .)
-          echo "cid=${CID}" >> "$GITHUB_OUTPUT"
-          echo "Repository CID: ${CID}"
-
-      - name: Add release assets to IPFS
-        if: github.event_name == 'release'
-        run: |
-          mkdir -p /tmp/release-assets
-          # Download release assets
-          gh release download "${{ github.event.release.tag_name }}" -D /tmp/release-assets || true
-          if [ -n "$(ls /tmp/release-assets/)" ]; then
-            ASSETS_CID=$(ipfs add -r -Q --pin=true /tmp/release-assets)
-            echo "Release assets CID: ${ASSETS_CID}"
+          if [ "$PIN" = "true" ]; then
+            plugins/decentralized/ipfs-mirror/ipfs-mirror.sh --publish --pin "https://github.com/${GITHUB_REPOSITORY}.git"
+          else
+            plugins/decentralized/ipfs-mirror/ipfs-mirror.sh --publish "https://github.com/${GITHUB_REPOSITORY}.git"
           fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update release notes with CID
-        if: github.event_name == 'release'
-        run: |
-          BODY="${{ github.event.release.body }}"
-          BODY="${BODY}
-
-          ---
-          **IPFS Mirror**
-          - Source: \`${{ steps.ipfs.outputs.cid }}\`
-          - Gateway: https://ipfs.io/ipfs/${{ steps.ipfs.outputs.cid }}"
-
-          gh release edit "${{ github.event.release.tag_name }}" --notes "${BODY}"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

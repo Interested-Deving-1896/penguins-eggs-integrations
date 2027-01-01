@@ -65,6 +65,7 @@ check "phase4/btrfs-snapshot.test.ts exists" "test -f $BASE/test/phase4/btrfs-sn
 check "phase5/ts-ci-workflows.test.ts exists" "test -f $BASE/test/phase5/ts-ci-workflows.test.ts"
 check "phase5/gitstream.test.ts exists" "test -f $BASE/test/phase5/gitstream.test.ts"
 check "phase6/opengist-sharing.test.ts exists" "test -f $BASE/test/phase6/opengist-sharing.test.ts"
+check "phase6/ipfs-mirror.test.ts exists" "test -f $BASE/test/phase6/ipfs-mirror.test.ts"
 
 echo ""
 
