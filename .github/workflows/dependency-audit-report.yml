@@ -66,14 +66,15 @@ jobs:
               effects: item.effects
             }));
           }
-          const high = (meta.high || 0) + (meta.critical || 0);
-          if (high > 0) {
-            console.error('High/critical npm advisories require focused remediation.');
+          const total = Number(meta.total ?? (
+            (meta.info || 0) + (meta.low || 0) + (meta.moderate || 0) +
+            (meta.high || 0) + (meta.critical || 0)
+          ));
+          if (total > 0 || auditStatus !== 0) {
+            console.error(`npm audit found ${total} advisories; the locked dependency graph must be clean.`);
             process.exit(1);
           }
-          if (auditStatus !== 0 && (meta.low || 0) + (meta.moderate || 0) > 0) {
-            console.log('Audit reports low/moderate advisories; review the uploaded full report.');
-          }
+          console.log('npm audit found zero vulnerabilities across all severities.');
           NODE
       - name: Upload full audit JSON
         if: always()
