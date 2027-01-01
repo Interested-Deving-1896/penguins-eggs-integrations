@@ -64,6 +64,23 @@ All 31 projects integrated with Penguins-Eggs, organized by domain.
 | Alex313031/github-directory-downloader | Download subdirectories from GitHub repos | TypeScript | 3 | https://github.com/Alex313031/github-directory-downloader |
 
 
+## Core ecosystem repositories (not counted as third-party plugins)
+
+These first-party repositories define the Penguins-eggs generations and consume the governed integration contracts. They remain separate product repositories; this registration does not vendor their source or claim that migration has occurred.
+
+| Repository | Role | Integration relationship |
+|---|---|---|
+| [Interested-Deving-1896/penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Core/legacy Penguins-eggs product generation | Owns its host API and product semantics; consumes compatible, pinned integrations. |
+| [Interested-Deving-1896/oa-tools](https://github.com/Interested-Deving-1896/oa-tools) | Newer Penguins-eggs generation/tooling line | Owns its generation-specific API and semantics; consumes compatible, pinned integrations and participates in GME migration/back-port planning. |
+
+### Generation ownership and migration boundary
+
+- This repository owns reusable adapters, capability descriptors, compatibility metadata, read-only discovery/planning inputs, and adapter contract tests.
+- Each generation repository owns its product behavior, host API, migration authorization, worktree application, conflict resolution, rollback, and final product validation.
+- GME plans migration and back-port directions; it does not execute adapters or write to either generation repository.
+- Forward and reverse compatibility are assessed independently. Unsupported or lossy mappings remain explicit manual-review blockers.
+- The two generation repositories are consumers, not additions to the 31 third-party plugin count above.
+
 ## Independently Maintained Penguins-Eggs Companion Projects
 
 The following 13 repositories are part of the wider Penguins-eggs ecosystem but remain independent projects. Their registration is inventory-only: it does not imply plugin activation, runtime dependencies, vendoring, automatic installation or execution. See [COMPANION-PROJECTS.md](COMPANION-PROJECTS.md) and the machine-readable [companion project registry](config/companion-projects.json) for descriptions, pinned inspection revisions and security boundaries.
